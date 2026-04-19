@@ -1,0 +1,3694 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Schülerbewertung – Multi-Fach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    /* ===== Swiss Minimal + Apple Clean – Design Tokens ===== */
+    /* Primärfarben – weicher, moderner */
+    --blue:#8BC5DE;
+    --blue-dark:#3E8AAF;
+    --blue-deeper:#2A6685;
+    --blue-light:#EEF6FB;
+    --blue-subtle:#F7FBFD;
+
+    /* Gold – edler, weniger knallig */
+    --gold:#C9A227;
+    --gold-hover:#B18E1C;
+    --gold-light:#F5EBC4;
+    --gold-subtle:#FBF7E8;
+
+    /* Neutrale Grautöne (Stripe/Linear-Stil) */
+    --white:#FFFFFF;
+    --gray-50:#FAFBFC;
+    --gray-100:#F4F6F8;
+    --gray-200:#E6EAEF;
+    --gray-300:#D1D7DE;
+    --gray-400:#9CA6B2;
+    --gray-500:#6B7280;
+    --gray-600:#4B5563;
+    --gray-700:#374151;
+
+    --text:#1A2B3C;
+    --text-soft:#4B5563;
+    --muted:#6B7280;
+
+    /* Status – gedämpft */
+    --success:#10B981;
+    --warning:#F59E0B;
+    --danger:#EF4444;
+
+    /* Schatten – mehrschichtig (Apple-Stil) */
+    --shadow-xs:0 1px 2px rgba(16,24,40,.04);
+    --shadow-sm:0 1px 3px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
+    --shadow:0 4px 6px -1px rgba(16,24,40,.06), 0 2px 4px -2px rgba(16,24,40,.04);
+    --shadow-md:0 10px 15px -3px rgba(16,24,40,.08), 0 4px 6px -4px rgba(16,24,40,.05);
+    --shadow-lg:0 20px 25px -5px rgba(16,24,40,.08), 0 8px 10px -6px rgba(16,24,40,.04);
+    --shadow-gold:0 4px 14px rgba(201,162,39,.25);
+
+    /* Radien – großzügig (iOS-Stil) */
+    --radius-sm:8px;
+    --radius:12px;
+    --radius-md:14px;
+    --radius-lg:18px;
+
+    /* Übergänge */
+    --ease:cubic-bezier(.4,0,.2,1);
+    --ease-out:cubic-bezier(.16,1,.3,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+  body{
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+    background:var(--gray-50);
+    color:var(--text);
+    min-height:100vh;
+    padding:24px 20px 40px;
+    font-feature-settings:'cv02','cv03','cv04','cv11';
+    letter-spacing:-0.01em;
+    line-height:1.5;
+  }
+  .container{max-width:1200px;margin:0 auto}
+
+  header{
+    background:
+      radial-gradient(ellipse at top, rgba(201,162,39,.08) 0%, transparent 50%),
+      linear-gradient(180deg, #1E4D6B 0%, var(--blue-deeper) 50%, var(--blue-dark) 100%);
+    color:var(--white);
+    padding:0;
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-md);
+    margin-bottom:28px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:3px;
+    background:linear-gradient(90deg,transparent 0%,var(--gold) 30%,var(--gold) 70%,transparent 100%);
+  }
+  header .header-bar h1{
+    font-size:26px;
+    font-weight:700;
+    letter-spacing:-0.025em;
+    margin-bottom:4px;
+  }
+  header h1.brand-title{
+    margin-bottom:0;
+  }
+  header p{opacity:.85;font-size:14px;font-weight:400;letter-spacing:0}
+  .header-bar{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+    gap:18px;
+    padding:24px 32px 0;
+  }
+  .header-bar > div:first-child{
+    text-align:center;
+  }
+  .header-bar p{
+    max-width:600px;
+  }
+  .header-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  .btn{
+    background:var(--gold);
+    color:var(--white);
+    border:none;
+    padding:10px 18px;
+    border-radius:var(--radius-sm);
+    font-weight:600;
+    cursor:pointer;
+    font-size:13.5px;
+    letter-spacing:-0.005em;
+    transition:all .15s var(--ease);
+    box-shadow:var(--shadow-sm);
+    font-family:inherit;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    line-height:1.3;
+  }
+  .btn:hover{background:var(--gold-hover);transform:translateY(-1px);box-shadow:var(--shadow-gold)}
+  .btn:active{transform:translateY(0)}
+  .btn-secondary{
+    background:var(--white);
+    color:var(--text);
+    border:1px solid var(--gray-200);
+    box-shadow:var(--shadow-xs);
+  }
+  .btn-secondary:hover{background:var(--gray-50);border-color:var(--gray-300);box-shadow:var(--shadow-sm)}
+  .btn-danger{background:var(--danger);color:white;box-shadow:var(--shadow-sm)}
+  .btn-danger:hover{background:#DC2626;box-shadow:0 4px 14px rgba(239,68,68,.25)}
+
+  .subject-bar{
+    background:rgba(255,255,255,.1);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:var(--radius);
+    padding:12px 16px;
+    margin:18px 32px 24px;
+    display:flex;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .subject-bar .subject-info{margin-left:0}
+  .subject-bar label{
+    color:var(--white);
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:-0.005em;
+  }
+  .subject-select{
+    background:var(--white);
+    color:var(--text);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-sm);
+    padding:8px 14px;
+    font-size:13.5px;
+    font-weight:500;
+    cursor:pointer;
+    min-width:240px;
+    outline:none;
+    font-family:inherit;
+    transition:all .15s var(--ease);
+  }
+  .subject-select:hover{border-color:var(--gold)}
+  .subject-select:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-subtle)}
+  .subject-info{
+    color:var(--white);
+    font-size:12.5px;
+    opacity:.8;
+    font-weight:500;
+    width:100%;
+    text-align:center;
+    margin-top:2px;
+  }
+
+  .tabs{display:flex;gap:4px;margin-bottom:20px;flex-wrap:wrap;padding:6px;background:var(--white);border:1px solid var(--gray-200);border-radius:var(--radius);box-shadow:var(--shadow-xs);justify-content:center}
+  .tab{
+    padding:8px 14px;
+    background:transparent;
+    border:1px solid transparent;
+    color:var(--gray-600);
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-weight:500;
+    font-size:13px;
+    transition:all .15s var(--ease);
+    font-family:inherit;
+    letter-spacing:-0.005em;
+  }
+  .tab:hover{background:var(--gray-100);color:var(--text)}
+  .tab.active{background:var(--blue-deeper);color:var(--white);box-shadow:var(--shadow-xs)}
+  .tab.overview{color:var(--gold-hover);font-weight:600}
+  .tab.overview.active{background:var(--gold);color:var(--white)}
+
+  .card{
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-lg);
+    padding:28px;
+    box-shadow:var(--shadow-sm);
+    margin-bottom:20px;
+  }
+
+  .student-name{
+    font-size:20px;
+    font-weight:700;
+    padding:14px 18px;
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius);
+    width:100%;
+    margin-bottom:24px;
+    color:var(--text);
+    background:var(--gray-50);
+    font-family:inherit;
+    letter-spacing:-0.02em;
+    text-align:center;
+    transition:all .15s var(--ease);
+  }
+  .student-name:focus{outline:none;border-color:var(--gold);background:var(--white);box-shadow:0 0 0 3px var(--gold-subtle)}
+
+  .competence{
+    background:var(--gray-50);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius);
+    padding:18px 20px;
+    margin-bottom:14px;
+    transition:all .2s var(--ease);
+  }
+  .competence:hover{border-color:var(--gray-300);background:var(--white)}
+  .competence-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px;flex-wrap:wrap}
+  .competence-title{font-size:13.5px;line-height:1.6;flex:1;min-width:250px;color:var(--text-soft);font-weight:500}
+  .competence-title b{color:var(--text);font-weight:700;margin-right:4px}
+  .max-points{
+    background:var(--white);
+    color:var(--muted);
+    padding:4px 10px;
+    border-radius:6px;
+    border:1px solid var(--gray-200);
+    font-weight:600;
+    font-size:11.5px;
+    letter-spacing:-0.005em;
+    white-space:nowrap;
+  }
+  .points-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:center}
+  .point-btn{
+    background:var(--white);
+    border:1px solid var(--gray-300);
+    padding:7px 13px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-weight:600;
+    color:var(--gray-600);
+    transition:all .15s var(--ease);
+    font-size:13px;
+    font-family:inherit;
+    min-width:36px;
+    font-variant-numeric:tabular-nums;
+  }
+  .point-btn:hover{background:var(--blue-subtle);border-color:var(--blue);color:var(--blue-deeper);transform:translateY(-1px)}
+  .point-btn:active{transform:scale(0.95)}
+  .point-btn.selected{
+    background:var(--blue-deeper);
+    color:var(--white);
+    border-color:var(--blue-deeper);
+    box-shadow:var(--shadow-sm);
+  }
+  .point-btn.just-clicked{
+    animation: pulseClick 0.6s ease-out;
+  }
+  .manual-score{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    margin-left:6px;
+    padding:4px 10px;
+    background:var(--gold-subtle);
+    border:1px solid var(--gold-light);
+    border-radius:var(--radius-sm);
+    transition:all .15s var(--ease);
+  }
+  .manual-score:hover{border-color:var(--gold)}
+  .manual-score label{
+    font-size:12px;
+    font-weight:600;
+    color:var(--gold-hover);
+  }
+  .manual-score input{
+    width:56px;
+    padding:4px 6px;
+    border:1px solid var(--gold-light);
+    border-radius:6px;
+    font-weight:700;
+    font-size:13px;
+    text-align:center;
+    background:white;
+    color:var(--text);
+    outline:none;
+    font-family:inherit;
+    transition:all .15s var(--ease);
+  }
+  .manual-score input:focus{
+    border-color:var(--gold);
+    box-shadow:0 0 0 3px var(--gold-subtle);
+  }
+  .manual-score .unit{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:600;
+  }
+  @keyframes pulseClick {
+    0%   { transform:scale(1);   box-shadow:0 0 0 0 rgba(201,162,39,0.7); }
+    30%  { transform:scale(1.15); box-shadow:0 0 0 10px rgba(201,162,39,0.3); background:var(--gold); color:var(--white); border-color:var(--gold); }
+    60%  { transform:scale(1.05); box-shadow:0 0 0 16px rgba(201,162,39,0); }
+    100% { transform:scale(1);    box-shadow:0 0 0 0 rgba(201,162,39,0); }
+  }
+
+  /* Particle effect */
+  .particle{
+    position:fixed;
+    width:8px;
+    height:8px;
+    background:var(--gold);
+    border-radius:50%;
+    pointer-events:none;
+    z-index:9999;
+    animation: particleFly 0.8s ease-out forwards;
+  }
+  @keyframes particleFly {
+    0%   { opacity:1; transform:translate(0,0) scale(1); }
+    100% { opacity:0; transform:translate(var(--dx),var(--dy)) scale(0.3); }
+  }
+
+  /* Total number bump animation */
+  @keyframes bump {
+    0%   { transform:scale(1); }
+    50%  { transform:scale(1.15); color:var(--gold); }
+    100% { transform:scale(1); }
+  }
+  .summary-value.bump{ animation: bump 0.5s ease-out; }
+
+  .slider-label{font-size:12px;color:var(--muted);margin-right:6px;font-weight:500}
+
+  .notes{
+    width:100%;
+    min-height:88px;
+    padding:12px 14px;
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius);
+    margin-top:16px;
+    font-family:inherit;
+    font-size:13.5px;
+    line-height:1.55;
+    resize:vertical;
+    background:var(--gray-50);
+    color:var(--text);
+    transition:all .15s var(--ease);
+  }
+  .notes:focus{outline:none;border-color:var(--gold);background:var(--white);box-shadow:0 0 0 3px var(--gold-subtle)}
+  .notes-label{display:block;font-weight:600;margin-top:22px;margin-bottom:8px;color:var(--text);font-size:13.5px;text-align:center}
+
+  .summary{
+    background:linear-gradient(135deg,var(--gray-50) 0%,var(--white) 100%);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-md);
+    padding:20px 24px;
+    margin-top:22px;
+    display:flex;
+    justify-content:space-around;
+    flex-wrap:wrap;
+    gap:16px;
+  }
+  .summary-item{text-align:center}
+  .summary-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:600}
+  .summary-value{font-size:26px;font-weight:700;color:var(--text);margin-top:6px;letter-spacing:-0.025em;font-variant-numeric:tabular-nums}
+
+  /* Overview */
+  .overview-table{width:100%;border-collapse:separate;border-spacing:0;margin-top:8px;font-variant-numeric:tabular-nums}
+  .overview-table th{
+    background:var(--gray-50);
+    color:var(--muted);
+    padding:12px 10px;
+    text-align:left;
+    font-size:11px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    border-bottom:1px solid var(--gray-200);
+    border-top:1px solid var(--gray-200);
+  }
+  .overview-table th:first-child{border-top-left-radius:var(--radius-sm);border-left:1px solid var(--gray-200)}
+  .overview-table th:last-child{border-top-right-radius:var(--radius-sm);border-right:1px solid var(--gray-200)}
+  .overview-table td{padding:14px 10px;border-bottom:1px solid var(--gray-100);font-size:13.5px;color:var(--text-soft)}
+  .overview-table tr:last-child td{border-bottom:none}
+  .overview-table tr:hover td{background:var(--blue-subtle)}
+  .overview-table .name-cell{font-weight:600;color:var(--text)}
+  .overview-table .pct-cell{font-weight:700;font-size:14px}
+  .pct-high{color:var(--success)}
+  .pct-mid{color:var(--gold-hover)}
+  .pct-low{color:#D97706}
+  .pct-fail{color:var(--danger)}
+
+  .save-indicator{
+    position:fixed;
+    bottom:24px;
+    right:24px;
+    background:var(--text);
+    color:var(--white);
+    padding:10px 16px;
+    border-radius:var(--radius-sm);
+    font-weight:500;
+    box-shadow:var(--shadow-lg);
+    opacity:0;
+    transition:all .3s var(--ease-out);
+    font-size:13px;
+    z-index:1000;
+    transform:translateY(8px);
+    letter-spacing:-0.005em;
+  }
+  .save-indicator.show{opacity:1;transform:translateY(0)}
+
+  .app-footer{
+    text-align:center;
+    padding:24px 20px 8px;
+    font-size:11.5px;
+    color:var(--gray-400);
+    font-weight:500;
+    letter-spacing:.02em;
+    max-width:1200px;
+    margin:0 auto;
+  }
+
+  /* ===== EasyEval Brand — integriert in den Header ===== */
+  .brand-row{
+    text-align:center;
+    padding:36px 24px 24px;
+    position:relative;
+  }
+  .brand-title{
+    display:inline-block;
+    font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    font-size:58px;
+    font-weight:800;
+    letter-spacing:-0.035em;
+    line-height:1;
+    margin:0;
+    /* Metallischer Gold-Gradient für dunklen Header */
+    background:linear-gradient(180deg,
+      #FFE9A8 0%,
+      #F0C558 15%,
+      #D4A027 42%,
+      #B8892A 55%,
+      #E8C46F 72%,
+      #9B7418 100%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    -webkit-text-fill-color:transparent;
+    color:transparent;
+    /* Leuchten + Tiefe auf dunklem Hintergrund */
+    filter:
+      drop-shadow(0 2px 0 rgba(0,0,0,.35))
+      drop-shadow(0 0 20px rgba(201,162,39,.25))
+      drop-shadow(0 1px 0 rgba(255,240,200,.3));
+    padding-bottom:4px;
+  }
+  .brand-subtitle{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:14px;
+    margin-top:8px;
+  }
+  .brand-line{
+    height:1px;
+    width:72px;
+    background:linear-gradient(90deg,transparent 0%,rgba(201,162,39,.7) 50%,transparent 100%);
+  }
+  .brand-credit{
+    font-size:12.5px;
+    color:#E6C56A;
+    font-weight:500;
+    letter-spacing:.05em;
+    white-space:nowrap;
+    text-shadow:0 1px 1px rgba(0,0,0,.3);
+  }
+  .header-divider{
+    height:1px;
+    background:linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,255,255,.06) 20%,
+      rgba(255,255,255,.12) 50%,
+      rgba(255,255,255,.06) 80%,
+      transparent 100%);
+    margin:0 32px;
+  }
+  @media(max-width:600px){
+    .brand-row{padding:28px 16px 18px}
+    .brand-title{font-size:40px}
+    .brand-line{width:40px}
+    .brand-credit{font-size:11px}
+    .header-bar{padding:20px 20px 0}
+    .subject-bar{margin:16px 20px 20px}
+  }
+
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px;justify-content:center}
+
+  /* ===== Splash / Logo-Animation ===== */
+  .splash-overlay{
+    position:fixed;
+    inset:0;
+    background:var(--white);
+    z-index:9998;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    pointer-events:none;
+    opacity:0;
+    transition:opacity .25s var(--ease-out);
+  }
+  .splash-overlay.show{
+    opacity:1;
+    pointer-events:auto;
+  }
+  .splash-logo{
+    width:460px;
+    max-width:80vw;
+    height:auto;
+    opacity:0;
+    transform:scale(0.6) rotate(0deg);
+    transform-origin:center center;
+  }
+  .splash-overlay.show .splash-logo{
+    animation:splashSpin 0.8s cubic-bezier(.22,1,.36,1) forwards;
+  }
+  @keyframes splashSpin{
+    0%   { opacity:0; transform:scale(0.6) rotate(0deg); }
+    15%  { opacity:1; }
+    60%  { transform:scale(1.15) rotate(270deg); }
+    85%  { opacity:1; }
+    100% { opacity:0; transform:scale(1.0) rotate(360deg); }
+  }
+
+  /* ===== Upload Modal ===== */
+  .modal-overlay{
+    display:none;
+    position:fixed;
+    inset:0;
+    background:rgba(26,43,60,.5);
+    backdrop-filter:blur(8px);
+    -webkit-backdrop-filter:blur(8px);
+    z-index:2000;
+    align-items:flex-start;
+    justify-content:center;
+    padding:40px 20px;
+    overflow-y:auto;
+  }
+  .modal-overlay.show{display:flex}
+  .modal{
+    background:var(--white);
+    border-radius:var(--radius-lg);
+    box-shadow:var(--shadow-lg);
+    max-width:800px;
+    width:100%;
+    overflow:hidden;
+    border:1px solid var(--gray-200);
+  }
+  .modal-header{
+    background:linear-gradient(135deg,var(--blue-deeper) 0%,var(--blue-dark) 100%);
+    color:var(--white);
+    padding:20px 28px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    position:relative;
+  }
+  .modal-header::after{
+    content:'';
+    position:absolute;
+    bottom:0;left:0;right:0;
+    height:2px;
+    background:linear-gradient(90deg,transparent 0%,var(--gold) 50%,transparent 100%);
+  }
+  .modal-header h2{font-size:18px;font-weight:700;letter-spacing:-0.02em}
+  .modal-close{
+    background:rgba(255,255,255,.1);
+    border:none;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+    padding:6px 12px;
+    border-radius:var(--radius-sm);
+    transition:all .15s var(--ease);
+  }
+  .modal-close:hover{background:rgba(255,255,255,.2)}
+  .modal-body{padding:26px 28px;max-height:70vh;overflow-y:auto}
+  .modal-footer{
+    padding:16px 28px;
+    background:var(--gray-50);
+    border-top:1px solid var(--gray-200);
+    display:flex;
+    gap:10px;
+    justify-content:flex-end;
+    flex-wrap:wrap;
+  }
+  .upload-zone{
+    border:2px dashed var(--gray-300);
+    border-radius:var(--radius);
+    padding:32px;
+    text-align:center;
+    background:var(--gray-50);
+    cursor:pointer;
+    transition:all .2s var(--ease);
+    margin-bottom:16px;
+  }
+  .upload-zone:hover,.upload-zone.drag-over{
+    border-color:var(--gold);
+    background:#fffbea;
+  }
+  .upload-zone .upload-icon{color:var(--blue-dark);margin-bottom:10px;display:flex;justify-content:center}
+  .upload-zone:hover .upload-icon,.upload-zone.drag-over .upload-icon{color:var(--gold)}
+  .upload-zone .hint{color:var(--muted);font-size:13px;margin-top:6px}
+  .upload-zone input[type=file]{display:none}
+  .step{
+    background:var(--gray-50);
+    padding:14px 16px;
+    border-radius:var(--radius-sm);
+    margin-bottom:14px;
+    border-left:3px solid var(--gold);
+  }
+  .step-title{font-weight:700;color:var(--text);margin-bottom:6px;font-size:13.5px;letter-spacing:-0.01em}
+  .form-row{display:flex;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .form-field{flex:1;min-width:150px}
+  .form-field label{
+    display:block;
+    font-weight:600;
+    font-size:12.5px;
+    color:var(--text-soft);
+    margin-bottom:5px;
+    letter-spacing:-0.005em;
+  }
+  .form-field input, .form-field textarea, .form-field select{
+    width:100%;
+    padding:9px 12px;
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-sm);
+    font-size:13.5px;
+    font-family:inherit;
+    outline:none;
+    background:white;
+    color:var(--text);
+    transition:all .15s var(--ease);
+  }
+  .form-field input:focus, .form-field textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-subtle)}
+  .comp-editor{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    padding:12px;
+    background:white;
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-sm);
+    margin-bottom:8px;
+    transition:border-color .15s var(--ease);
+  }
+  .comp-editor:hover{border-color:var(--gray-300)}
+  .comp-editor .num{
+    background:var(--blue-deeper);
+    color:white;
+    width:26px;
+    height:26px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+    font-size:12px;
+    flex-shrink:0;
+  }
+  .comp-editor textarea{
+    flex:1;
+    min-height:50px;
+    padding:7px 10px;
+    border:1px solid var(--gray-200);
+    border-radius:6px;
+    font-family:inherit;
+    font-size:13px;
+    resize:vertical;
+    outline:none;
+    color:var(--text);
+    transition:border-color .15s var(--ease);
+  }
+  .comp-editor textarea:focus{border-color:var(--gold)}
+  .comp-editor input[type=number]{
+    width:68px;
+    padding:7px 8px;
+    border:1px solid var(--gray-200);
+    border-radius:6px;
+    font-weight:700;
+    text-align:center;
+    font-family:inherit;
+    outline:none;
+    font-variant-numeric:tabular-nums;
+    transition:border-color .15s var(--ease);
+  }
+  .comp-editor input[type=number]:focus{border-color:var(--gold)}
+  .comp-editor .remove-btn{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--gray-200);
+    width:30px;
+    height:30px;
+    border-radius:6px;
+    cursor:pointer;
+    font-size:13px;
+    transition:all .15s var(--ease);
+  }
+  .comp-editor .remove-btn:hover{background:var(--danger);color:white;border-color:var(--danger)}
+  .total-pts{
+    background:var(--gold-subtle);
+    padding:12px 16px;
+    border-radius:var(--radius-sm);
+    font-weight:700;
+    text-align:center;
+    margin:14px 0;
+    color:var(--text);
+    border:1px solid var(--gold-light);
+    letter-spacing:-0.01em;
+  }
+  .info-box{
+    background:var(--gold-subtle);
+    border-left:3px solid var(--gold);
+    padding:11px 14px;
+    border-radius:var(--radius-sm);
+    font-size:13px;
+    margin-bottom:14px;
+    color:#7a5c00;
+    line-height:1.5;
+  }
+  .info-box.error{background:#FEF2F2;border-color:var(--danger);color:#991B1B}
+  .info-box.success{background:#ECFDF5;border-color:var(--success);color:#065F46}
+  .custom-badge{
+    display:inline-block;
+    background:var(--gold);
+    color:var(--white);
+    font-size:10px;
+    font-weight:700;
+    padding:2px 7px;
+    border-radius:4px;
+    margin-left:6px;
+    vertical-align:middle;
+    letter-spacing:.02em;
+  }
+  .delete-subject-btn{
+    background:transparent;
+    color:var(--danger);
+    border:1px solid var(--gray-200);
+    padding:8px 14px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-size:13px;
+    font-weight:500;
+    margin-left:8px;
+    font-family:inherit;
+    transition:all .15s var(--ease);
+  }
+  .delete-subject-btn:hover{background:var(--danger);color:white;border-color:var(--danger)}
+
+  @media(max-width:600px){
+    header{padding:22px 20px}
+    header h1{font-size:22px}
+    .card{padding:20px}
+    .summary-value{font-size:22px}
+    .modal{margin:0}
+    .tabs{padding:4px}
+    .tab{padding:7px 12px;font-size:12.5px}
+  }
+  @media print{
+    body{background:white}
+    .tabs,.actions,.save-indicator,header{display:none}
+    .card{box-shadow:none;page-break-after:always;border:none}
+  }
+  /* ===== SVG Icons ===== */
+  .icon{
+    display:inline-block;
+    vertical-align:-2px;
+    flex-shrink:0;
+  }
+  .btn .icon{margin-right:2px}
+  .btn-icon-only{
+    padding:9px !important;
+    line-height:0;
+  }
+  .btn-icon-only .icon{margin:0}
+  .tab .icon{margin-right:4px;vertical-align:-3px}
+  .icon-lg{width:20px;height:20px}
+  .icon-xl{width:24px;height:24px}
+
+  /* ===== NEUE MODERN-DESIGN ELEMENTE (Stripe/Linear inspiriert) ===== */
+
+  /* Hero-Stats-Leiste (über der Übersicht) */
+  .hero-stats{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:12px;
+    margin-bottom:24px;
+  }
+  .hero-stat{
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius);
+    padding:20px 18px;
+    box-shadow:var(--shadow-xs);
+    transition:all .2s var(--ease);
+    text-align:center;
+  }
+  .hero-stat:hover{box-shadow:var(--shadow-sm);transform:translateY(-1px)}
+  .hero-stat-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  .hero-stat-value{
+    font-size:28px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:-0.025em;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .hero-stat-sub{
+    font-size:15px;
+    font-weight:500;
+    color:var(--muted);
+    letter-spacing:-0.01em;
+  }
+  @media(max-width:768px){
+    .hero-stats{grid-template-columns:repeat(2, 1fr)}
+  }
+
+  /* Card-Header */
+  .card-header{
+    margin-bottom:20px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--gray-100);
+    text-align:center;
+  }
+  .card-title{
+    font-size:17px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:-0.02em;
+    margin-bottom:4px;
+  }
+  .card-subtitle{
+    font-size:13px;
+    color:var(--muted);
+    font-weight:400;
+  }
+
+  /* Student-Cell mit Avatar */
+  .student-cell{
+    display:flex;
+    align-items:center;
+    gap:12px;
+  }
+  .student-avatar{
+    width:34px;
+    height:34px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--white);
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:-0.01em;
+    flex-shrink:0;
+    box-shadow:var(--shadow-xs);
+  }
+  .student-name-text{
+    font-weight:600;
+    color:var(--text);
+    letter-spacing:-0.01em;
+  }
+
+  /* Zellen-Styling Overview */
+  .overview-table tbody tr{transition:background .15s var(--ease)}
+  .overview-table .cell-empty{color:var(--gray-300);font-weight:500}
+  .overview-table .cell-max{color:var(--gray-400);font-size:12px;font-weight:500}
+  .overview-table td.cell-high{color:var(--success)}
+  .overview-table td.cell-mid{color:var(--gold-hover)}
+  .overview-table td.cell-low{color:#D97706}
+  .overview-table td.cell-fail{color:var(--danger)}
+  .overview-table td.total-cell{font-weight:700;color:var(--text)}
+
+  /* Prozent-Badge */
+  .pct-badge{
+    display:inline-block;
+    padding:3px 10px;
+    border-radius:999px;
+    font-weight:700;
+    font-size:12.5px;
+    letter-spacing:-0.005em;
+  }
+  .pct-high-badge{background:#ECFDF5;color:var(--success)}
+  .pct-mid-badge{background:var(--gold-subtle);color:var(--gold-hover)}
+  .pct-low-badge{background:#FEF3C7;color:#D97706}
+  .pct-fail-badge{background:#FEF2F2;color:var(--danger)}
+
+  /* Kompetenz-Karten mit Status-Balken */
+  .competence{
+    position:relative;
+    padding-left:24px !important;
+  }
+  .competence::before{
+    content:'';
+    position:absolute;
+    left:0;top:0;bottom:0;
+    width:4px;
+    background:var(--gray-300);
+    border-radius:var(--radius-sm) 0 0 var(--radius-sm);
+    transition:background .2s var(--ease);
+  }
+  .competence.status-empty::before{background:var(--gray-300)}
+  .competence.status-high::before{background:var(--success)}
+  .competence.status-mid::before{background:var(--gold)}
+  .competence.status-low::before{background:#D97706}
+  .competence.status-fail::before{background:var(--danger)}
+
+  .comp-badge{
+    display:inline-block;
+    background:var(--blue-deeper);
+    color:var(--white);
+    padding:2px 8px;
+    border-radius:6px;
+    font-size:11px;
+    font-weight:700;
+    letter-spacing:.02em;
+    margin-right:8px;
+    vertical-align:middle;
+  }
+  .comp-text{color:var(--text);font-weight:500}
+
+  .comp-meta{
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:2px;
+  }
+  .comp-score{
+    font-weight:700;
+    font-size:17px;
+    color:var(--text);
+    letter-spacing:-0.02em;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .comp-score-max{
+    font-size:12px;
+    color:var(--muted);
+    font-weight:500;
+  }
+
+  /* Dünner Progress-Balken pro Kompetenz */
+  .comp-progress{
+    height:4px;
+    background:var(--gray-200);
+    border-radius:999px;
+    overflow:hidden;
+    margin:10px 0 14px;
+  }
+  .comp-progress-fill{
+    height:100%;
+    background:var(--gray-300);
+    border-radius:999px;
+    transition:width .4s var(--ease-out), background .2s var(--ease);
+  }
+  .competence.status-high .comp-progress-fill{background:var(--success)}
+  .competence.status-mid .comp-progress-fill{background:var(--gold)}
+  .competence.status-low .comp-progress-fill{background:#D97706}
+  .competence.status-fail .comp-progress-fill{background:var(--danger)}
+
+  /* Summary mit Progress-Ring (Apple Fitness-Stil) */
+  .summary{
+    display:flex !important;
+    gap:32px;
+    align-items:center;
+    justify-content:center;
+    padding:24px 28px !important;
+  }
+  .summary-ring-wrap{
+    position:relative;
+    width:120px;
+    height:120px;
+    flex-shrink:0;
+  }
+  .summary-ring{display:block}
+  .ring-bg{
+    fill:none;
+    stroke:var(--gray-100);
+    stroke-width:8;
+  }
+  .ring-fg{
+    fill:none;
+    stroke-width:8;
+    stroke-linecap:round;
+    transition:stroke-dasharray .8s var(--ease-out);
+  }
+  .pct-high-stroke{stroke:var(--success)}
+  .pct-mid-stroke{stroke:var(--gold)}
+  .pct-low-stroke{stroke:#D97706}
+  .pct-fail-stroke{stroke:var(--danger)}
+
+  .summary-ring-text{
+    position:absolute;
+    inset:0;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+  }
+  .summary-ring-pct{
+    font-size:30px;
+    font-weight:700;
+    letter-spacing:-0.035em;
+    line-height:1;
+    color:var(--text);
+    font-variant-numeric:tabular-nums;
+  }
+  .summary-ring-pct .pct-sign{
+    font-size:16px;
+    font-weight:600;
+    margin-left:1px;
+  }
+  .summary-ring-label{
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--muted);
+    font-weight:600;
+    margin-top:4px;
+  }
+
+  .summary-stats{
+    display:flex;
+    gap:40px;
+    justify-content:center;
+    align-items:center;
+  }
+  .summary-stats .summary-item{
+    min-width:100px;
+  }
+  .summary-sub{
+    font-size:16px;
+    font-weight:500;
+    color:var(--muted);
+    letter-spacing:-0.01em;
+  }
+
+  @media(max-width:600px){
+    .summary{flex-direction:column;gap:16px;padding:20px !important}
+    .summary-stats{width:100%}
+    .hero-stats{grid-template-columns:repeat(2, 1fr)}
+  }
+
+  /* ===== DASHBOARD + KLASSEN-SYSTEM ===== */
+  .dashboard-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-bottom:24px;
+    padding:0 4px;
+  }
+  .dashboard-title{
+    font-size:22px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:-0.025em;
+    line-height:1.2;
+  }
+  .dashboard-subtitle{
+    font-size:13px;
+    color:var(--muted);
+    margin-top:2px;
+  }
+  .class-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(260px, 1fr));
+    gap:16px;
+  }
+  .class-card{
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-lg);
+    padding:20px;
+    box-shadow:var(--shadow-xs);
+    cursor:pointer;
+    transition:all .2s var(--ease);
+    position:relative;
+    overflow:hidden;
+  }
+  .class-card::before{
+    content:'';
+    position:absolute;
+    top:0;left:0;right:0;
+    height:3px;
+    background:transparent;
+    transition:background .2s var(--ease);
+  }
+  .class-card:hover{
+    border-color:var(--gray-300);
+    box-shadow:var(--shadow-md);
+    transform:translateY(-2px);
+  }
+  .class-card-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    margin-bottom:14px;
+  }
+  .class-avatar{
+    width:48px;
+    height:48px;
+    border-radius:12px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--white);
+    font-weight:700;
+    font-size:16px;
+    letter-spacing:-0.02em;
+    box-shadow:var(--shadow-sm);
+  }
+  .class-card-menu{
+    background:transparent;
+    border:none;
+    color:var(--gray-400);
+    cursor:pointer;
+    padding:6px;
+    border-radius:6px;
+    transition:all .15s var(--ease);
+  }
+  .class-card-menu:hover{background:var(--gray-100);color:var(--text)}
+  .class-card-title{
+    font-size:16px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:-0.015em;
+    margin-bottom:14px;
+    line-height:1.3;
+  }
+  .class-card-stats{
+    display:flex;
+    justify-content:space-around;
+    padding:12px 0;
+    border-top:1px solid var(--gray-100);
+    border-bottom:1px solid var(--gray-100);
+    margin-bottom:14px;
+  }
+  .class-stat{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:2px;
+  }
+  .class-stat-value{
+    font-size:18px;
+    font-weight:700;
+    color:var(--text);
+    letter-spacing:-0.02em;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+  }
+  .class-stat-label{
+    font-size:10.5px;
+    text-transform:uppercase;
+    letter-spacing:.06em;
+    color:var(--muted);
+    font-weight:600;
+  }
+  .class-card-progress-label{
+    display:flex;
+    justify-content:space-between;
+    font-size:11.5px;
+    color:var(--muted);
+    font-weight:500;
+    margin-bottom:6px;
+  }
+  .class-card-progress-bar{
+    height:4px;
+    background:var(--gray-100);
+    border-radius:999px;
+    overflow:hidden;
+  }
+  .class-card-progress-fill{
+    height:100%;
+    border-radius:999px;
+    transition:width .4s var(--ease-out);
+  }
+
+  /* Klassen-Menü Popup */
+  .class-menu-popup{
+    position:fixed;
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-lg);
+    padding:6px;
+    min-width:180px;
+    z-index:5000;
+    animation:fadeInUp .15s var(--ease-out);
+  }
+  @keyframes fadeInUp{
+    from{opacity:0;transform:translateY(-4px)}
+    to{opacity:1;transform:translateY(0)}
+  }
+  .class-menu-popup .menu-item{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:9px 12px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-size:13.5px;
+    color:var(--text);
+    font-weight:500;
+    transition:background .1s var(--ease);
+  }
+  .class-menu-popup .menu-item:hover{background:var(--gray-50)}
+  .class-menu-popup .menu-item.danger{color:var(--danger)}
+  .class-menu-popup .menu-item.danger:hover{background:#FEF2F2}
+
+  /* Breadcrumb */
+  #breadcrumb{margin-bottom:16px}
+  .breadcrumb{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-size:13px;
+    flex-wrap:wrap;
+  }
+  .breadcrumb-btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    color:var(--text);
+    padding:6px 12px;
+    border-radius:var(--radius-sm);
+    cursor:pointer;
+    font-weight:500;
+    font-size:12.5px;
+    font-family:inherit;
+    transition:all .15s var(--ease);
+  }
+  .breadcrumb-btn:hover{background:var(--gray-50);border-color:var(--gray-300)}
+  .breadcrumb-sep{color:var(--gray-400);font-weight:500}
+  .breadcrumb-class{
+    padding:6px 14px;
+    background:var(--white);
+    border:1px solid var(--gray-200);
+    border-radius:var(--radius-sm);
+    font-weight:600;
+    color:var(--text);
+    font-size:12.5px;
+  }
+
+  /* Color-Swatches im Klassen-Modal */
+  .color-swatches{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+  }
+  .color-swatch{
+    width:34px;
+    height:34px;
+    border-radius:10px;
+    border:2px solid var(--gray-200);
+    cursor:pointer;
+    transition:all .15s var(--ease);
+    padding:0;
+  }
+  .color-swatch:hover{transform:scale(1.1)}
+  .color-swatch.selected{
+    border-color:var(--text);
+    box-shadow:0 0 0 2px var(--white), 0 0 0 4px var(--text);
+  }
+
+</style>
+</head>
+<body>
+<!-- Splash Screen mit EasyEval-Logo -->
+<div class="splash-overlay" id="splashOverlay">
+  <svg class="splash-logo" id="splashLogo" viewBox="0 0 400 140" xmlns="http://www.w3.org/2000/svg" aria-label="EasyEval">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#F5D678"/>
+        <stop offset="20%" stop-color="#E0B63F"/>
+        <stop offset="48%" stop-color="#9B7418"/>
+        <stop offset="55%" stop-color="#C9A227"/>
+        <stop offset="75%" stop-color="#E8C46F"/>
+        <stop offset="100%" stop-color="#8A661A"/>
+      </linearGradient>
+    </defs>
+    <!-- EasyEval Text -->
+    <text x="200" y="90"
+          text-anchor="middle"
+          font-family="Inter, -apple-system, sans-serif"
+          font-weight="800"
+          font-size="82"
+          letter-spacing="-3"
+          fill="url(#goldGrad)">EasyEval</text>
+    <!-- Dekorative Gold-Linien unten -->
+    <line x1="90" y1="115" x2="150" y2="115" stroke="#C9A227" stroke-width="1" opacity=".6"/>
+    <line x1="250" y1="115" x2="310" y2="115" stroke="#C9A227" stroke-width="1" opacity=".6"/>
+    <text x="200" y="120"
+          text-anchor="middle"
+          font-family="Inter, -apple-system, sans-serif"
+          font-weight="500"
+          font-size="11"
+          letter-spacing="1"
+          fill="#B18E1C">created by Andy Schouller</text>
+  </svg>
+</div>
+
+<div class="container">
+
+  <header>
+    <div class="brand-row">
+      <h1 class="brand-title">EasyEval</h1>
+    </div>
+    <div class="header-divider"></div>
+    <div class="header-bar">
+      <div>
+        <h1 id="appTitle">Schülerbewertung</h1>
+        <p id="appSubtitle">Automatisches Speichern aktiv · Jedes Fach hat eigene Schüler und Kompetenzen</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" onclick="openUploadModal()"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg> Neues Fach</button>
+        <button class="btn" onclick="exportPDF()"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> PDF Export</button>
+        <button class="btn btn-danger" onclick="resetAll()"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg> Alles löschen</button>
+      </div>
+    </div>
+    <div class="subject-bar">
+      <label for="subjectSelect"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Fach:</label>
+      <select id="subjectSelect" class="subject-select" onchange="switchSubject(this.value)"></select>
+      <button id="deleteSubjectBtn" class="delete-subject-btn" onclick="deleteCustomSubject()" style="display:none"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>Fach löschen</button>
+      <div class="subject-info" id="subjectInfo"></div>
+    </div>
+  </header>
+
+  <div class="tabs" id="tabs"></div>
+
+  <div id="content"></div>
+
+</div>
+
+<!-- Upload Modal -->
+<div class="modal-overlay" id="uploadModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h2 id="modalTitle"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> Neues Fach hinzufügen</h2>
+      <button class="modal-close" onclick="closeUploadModal()"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" id="modalBody">
+      <!-- wird dynamisch gefüllt -->
+    </div>
+    <div class="modal-footer" id="modalFooter">
+      <!-- wird dynamisch gefüllt -->
+    </div>
+  </div>
+</div>
+
+<!-- Klassen-Modal (Erstellen / Bearbeiten) -->
+<div class="modal-overlay" id="classModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <h2 id="classModalTitle">Neue Klasse</h2>
+      <button class="modal-close" onclick="closeClassModal()"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+    <div class="modal-body" id="classModalBody"></div>
+    <div class="modal-footer" id="classModalFooter"></div>
+  </div>
+</div>
+
+<div class="save-indicator" id="saveIndicator"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px"><path d="M20 6 9 17l-5-5"/></svg>Gespeichert</div>
+
+<footer class="app-footer">created by Andy Schouller</footer>
+
+<script>
+// =============================================================
+// SVG ICON-SYSTEM
+// Alle UI-Icons im Lucide/Heroicons-Stil (outline, 2px stroke)
+// =============================================================
+const ICONS = {
+  // Aktionen
+  plus:        '<path d="M12 5v14M5 12h14"/>',
+  plusCircle:  '<circle cx="12" cy="12" r="10"/><path d="M12 8v8M8 12h8"/>',
+  trash:       '<path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/>',
+  download:    '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>',
+  upload:      '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/>',
+  edit:        '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  refresh:     '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/>',
+  save:        '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>',
+  search:      '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>',
+  close:       '<path d="M18 6 6 18M6 6l12 12"/>',
+  check:       '<path d="M20 6 9 17l-5-5"/>',
+  checkCircle: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+  xCircle:     '<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>',
+  warning:     '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/>',
+  info:        '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  lightbulb:   '<path d="M9 18h6M10 22h4M15.09 14A5 5 0 1 0 9 14c0 1.5 1 2 1 3h4c0-1 1-1.5 1.09-3z"/>',
+
+  // Navigation
+  arrowLeft:   '<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  arrowRight:  '<path d="M5 12h14M12 5l7 7-7 7"/>',
+  chevronLeft: '<path d="m15 18-6-6 6-6"/>',
+  chevronRight:'<path d="m9 18 6-6-6-6"/>',
+
+  // Content
+  chart:       '<path d="M3 3v18h18M7 16V8M12 16V4M17 16v-6"/>',
+  barChart:    '<path d="M12 20V10M18 20V4M6 20v-4"/>',
+  list:        '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  grid:        '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  folder:      '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/>',
+  folderStar:  '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/><path d="m12 10 1.5 3 3 .5-2 2 .5 3L12 17l-3 1.5.5-3-2-2 3-.5z" fill="currentColor"/>',
+  file:        '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  fileText:    '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+  notes:       '<path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/>',
+  book:        '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>',
+
+  // Content-Bezug Schule
+  trophy:      '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  award:       '<circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/>',
+  star:        '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>',
+
+  // UI
+  home:        '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  settings:    '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+
+function icon(name, size){
+  size = size || 16;
+  const path = ICONS[name];
+  if(!path){console.warn('Icon not found:', name); return '';}
+  return `<svg class="icon" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+}
+
+// =============================================================
+// FÄCHER-KONFIGURATION
+// Neue Fächer hier hinzufügen. Jedes Fach hat eigene Schülerdaten.
+// =============================================================
+const SUBJECTS = {
+  pedag2: {
+    title: 'PEDAG2 – Schülerbewertung',
+    subtitle: 'Pädagogik zum Schwimmunterricht mit Erwachsenen',
+    emoji: '🏊',
+    numStudents: 11,
+    totalMax: 60,
+    competences: [
+      {id:'k1', max:12, text:'Der Auszubildende ist in der Lage individuelle pädagogische und methodische Übungspläne sowie Trainingspläne zu erarbeiten und kann diese jeder Zeit wechselnden Gegebenheiten anpassen.'},
+      {id:'k2', max:12, text:'Der Auszubildende ist in der Lage individuelle pädagogische und methodische Übungspläne sowie Trainingspläne durchzuführen.'},
+      {id:'k3', max:6,  text:'Ist in der Lage die Durchführung seiner Aktivität zu evaluieren.'},
+      {id:'k4', max:6,  text:'Der Auszubildende kann die theoretischen Kenntnisse, unter Berücksichtigung der individuellen Besonderheiten beim Schwimmen, mündlich vermitteln.'},
+      {id:'k5', max:6,  text:'Der Auszubildende ist fähig seinen Umgang mit den Teilnehmern zu pflegen und motivierend auf sie einzugehen.'},
+      {id:'k6', max:12, text:'Der Auszubildende ist in der Lage Erwachsenen die 4 Schwimmstile nach pädagogischen Richtlinien zu unterrichten.'},
+      {id:'k7', max:6,  text:'Der Auszubildende ist in der Lage, den Teilnehmern, wenn sie mit dem Element Wasser in Kontakt kommen, das Gefühl von Sicherheit und Wohlbefinden zu vermitteln.'}
+    ]
+  },
+  natsa4f: {
+    title: 'NATSA4-F – Schülerbewertung',
+    subtitle: 'Module F.6 · Natation et sauvetage · DAP Instructeur de natation',
+    emoji: '🚑',
+    numStudents: 11,
+    totalMax: 60,
+    competences: [
+      {id:'k1', max:12, text:'Der Schüler ist in der Lage, ein vorgegebenes Schwimmprogramm innerhalb einer vorgegebenen Zeit zu absolvieren und führt die ausgearbeitete Form der vier Schwimmstile sowie der entsprechenden Wenden korrekt aus.'},
+      {id:'k2', max:12, text:'Der Schüler ist in der Lage, seine Schwimmtechniken eigenständig zu analysieren und Verbesserungsmaßnahmen anzuwenden, um die Stile Brust, Kraul, Rücken und Schmetterling zu optimieren (Videoanalyse).'},
+      {id:'k3', max:12, text:'Der Schüler ist in der Lage, bekleidet über eine Distanz von 25 Metern zu tauchen und dabei die Sicherheitsnormen sowie die erforderlichen Techniken einzuhalten.'},
+      {id:'k4', max:6,  text:'Der Schüler ist in der Lage, eigenständig einen strukturierten Schwimmtrainingsplan zu erstellen, um ein vorgegebenes Ziel zu erreichen, und diesen effektiv in die Praxis umzusetzen.'},
+      {id:'k5', max:18, text:'Der Schüler ist in der Lage, eine kombinierte Rettung mit Intervention im Wasser kompetent durchzuführen und anschließend an Land die wichtigen Erste-Hilfe-Maßnahmen sicherzustellen.'}
+    ]
+  },
+  anima2: {
+    title: 'ANIMA2 – Schülerbewertung',
+    subtitle: 'Modul 7.8 · DC3IN · CONAT · Animation · DAP Schwimmlehrer',
+    emoji: '🎉',
+    numStudents: 11,
+    totalMax: 60,
+    competences: [
+      {id:'k1', max:12, text:'Der Auszubildende ist in der Lage, wasserspezifische Animations- und Freizeitaktivitäten zu planen.'},
+      {id:'k2', max:24, text:'Der Auszubildende ist in der Lage, wasserspezifische Animations- und Freizeitaktivitäten durchzuführen.'},
+      {id:'k3', max:18, text:'Der Auszubildende ist in der Lage kommunikativ und motivierend auf die Teilnehmer einzuwirken.'},
+      {id:'k4', max:6,  text:'Der Auszubildende ist in der Lage, die Durchführung seiner Aktivität zu evaluieren.'}
+    ]
+  }
+};
+
+const CURRENT_SUBJECT_KEY = 'multibewertung_current_subject_v1';
+const CUSTOM_SUBJECTS_KEY = 'multibewertung_custom_subjects_v1';
+const DELETED_BUILTINS_KEY = 'multibewertung_deleted_builtins_v1';
+
+// =============================================================
+// KLASSEN-SYSTEM
+// Eine Klasse kapselt Schüler-Daten für bestimmte Fächer.
+// Fächer bleiben global (können in mehreren Klassen genutzt werden).
+// =============================================================
+const CLASSES_KEY = 'multibewertung_classes_v1';
+const CURRENT_CLASS_KEY = 'multibewertung_current_class_v1';
+const APP_VIEW_KEY = 'multibewertung_app_view_v1'; // 'dashboard' | 'class'
+
+// Sanfte Farben für Klassen-Karten (werden beim Anlegen rotiert zugewiesen)
+const CLASS_COLORS = [
+  '#3E8AAF', '#C9A227', '#6B7280', '#2A6685',
+  '#10B981', '#B18E1C', '#8BC5DE', '#D97706'
+];
+
+// Klassen aus localStorage laden (mit Migration der bestehenden Daten)
+function loadClasses(){
+  try{
+    const raw = localStorage.getItem(CLASSES_KEY);
+    if(raw){
+      return JSON.parse(raw);
+    }
+  }catch(e){console.error('Classes laden fehlgeschlagen', e)}
+  // Keine Klassen vorhanden → Standardklasse anlegen für Migration
+  return migrateOldData();
+}
+
+// Migration: alte bewertung_*_v1 Keys werden in eine Standardklasse übernommen
+function migrateOldData(){
+  const defaultClass = {
+    id: 'default',
+    name: 'Meine Klasse',
+    color: CLASS_COLORS[0],
+    icon: '',
+    createdAt: Date.now()
+  };
+  const classes = [defaultClass];
+
+  // Prüfen ob alte Bewertungsdaten existieren und ggf. "umschichten"
+  const oldKeys = [];
+  for(let i=0; i<localStorage.length; i++){
+    const k = localStorage.key(i);
+    // Matcht alte Keys wie "bewertung_pedag2_v1" (nicht "bewertung_<classid>_<subject>_v1")
+    if(k && /^bewertung_[a-z0-9_]+_v1$/.test(k) && !k.includes('_default_')){
+      oldKeys.push(k);
+    }
+  }
+  oldKeys.forEach(oldKey=>{
+    const subjKey = oldKey.replace(/^bewertung_/, '').replace(/_v1$/, '');
+    const newKey = 'bewertung_default_' + subjKey + '_v1';
+    // Nur kopieren wenn neuer Key noch nicht existiert
+    if(!localStorage.getItem(newKey)){
+      const val = localStorage.getItem(oldKey);
+      if(val) localStorage.setItem(newKey, val);
+    }
+  });
+
+  localStorage.setItem(CLASSES_KEY, JSON.stringify(classes));
+  return classes;
+}
+
+function saveClasses(){
+  localStorage.setItem(CLASSES_KEY, JSON.stringify(CLASSES));
+}
+
+function getClassById(id){
+  return CLASSES.find(c => c.id === id);
+}
+
+function createClass(name, color, icon){
+  const id = 'cls_' + Date.now().toString(36) + Math.random().toString(36).substring(2,6);
+  const cls = {
+    id,
+    name: name.trim(),
+    color: color || CLASS_COLORS[CLASSES.length % CLASS_COLORS.length],
+    icon: icon || '',
+    createdAt: Date.now()
+  };
+  CLASSES.push(cls);
+  saveClasses();
+  // Neue Klassen starten LEER – alle Standard-Fächer werden für diese Klasse als "gelöscht" markiert.
+  // Der Lehrer kann sie bei Bedarf über "Neues Fach → Standard-Fächer wiederherstellen" zurückholen.
+  const deletedKey = DELETED_BUILTINS_KEY + '_' + id;
+  localStorage.setItem(deletedKey, JSON.stringify(BUILTIN_KEYS.slice()));
+  return cls;
+}
+
+function deleteClass(id){
+  // Zugehörige Schüler-Daten löschen + Custom-Fächer + Deleted-Builtins dieser Klasse
+  const keysToDelete = [];
+  for(let i=0; i<localStorage.length; i++){
+    const k = localStorage.key(i);
+    if(!k) continue;
+    // Schülerdaten dieser Klasse
+    if(k.startsWith('bewertung_' + id + '_') && k.endsWith('_v1')){
+      keysToDelete.push(k);
+    }
+    // Custom-Fächer-Liste dieser Klasse
+    if(k === CUSTOM_SUBJECTS_KEY + '_' + id) keysToDelete.push(k);
+    // Gelöschte-Builtins-Liste dieser Klasse
+    if(k === DELETED_BUILTINS_KEY + '_' + id) keysToDelete.push(k);
+  }
+  keysToDelete.forEach(k => localStorage.removeItem(k));
+  // Klasse entfernen
+  const idx = CLASSES.findIndex(c => c.id === id);
+  if(idx >= 0) CLASSES.splice(idx, 1);
+  saveClasses();
+}
+
+function renameClass(id, newName){
+  const cls = getClassById(id);
+  if(cls){
+    cls.name = newName.trim();
+    saveClasses();
+  }
+}
+
+// Klassen beim Start laden
+let CLASSES = loadClasses();
+
+// Aktive Klasse + View-State
+let currentClassId = localStorage.getItem(CURRENT_CLASS_KEY);
+if(!currentClassId || !getClassById(currentClassId)){
+  currentClassId = CLASSES[0] ? CLASSES[0].id : null;
+}
+let currentView_app = localStorage.getItem(APP_VIEW_KEY) || 'dashboard'; // 'dashboard' | 'class'
+
+// Für jede Klasse: welche Fächer sind aktiv/bewertet?
+// Gibt Array von SubjectKeys zurück, für die es in dieser Klasse Daten gibt
+function getClassSubjects(classId){
+  const used = new Set();
+  for(let i=0; i<localStorage.length; i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith('bewertung_' + classId + '_') && k.endsWith('_v1')){
+      const subj = k.replace('bewertung_' + classId + '_', '').replace('_v1', '');
+      if(SUBJECTS[subj]) used.add(subj);
+    }
+  }
+  return Array.from(used);
+}
+
+// Gesamt-Fortschritt einer Klasse (% der bewerteten Fächer)
+function getClassProgress(classId){
+  const subjects = getClassSubjects(classId);
+  if(subjects.length === 0) return { rated:0, total:0, avgPct:0, numStudents:0 };
+  let totalPctSum = 0, totalStudents = 0, ratedStudents = 0;
+  subjects.forEach(subjKey => {
+    const key = 'bewertung_' + classId + '_' + subjKey + '_v1';
+    try{
+      const raw = localStorage.getItem(key);
+      if(!raw) return;
+      const d = JSON.parse(raw);
+      const subj = SUBJECTS[subjKey];
+      if(!d.students || !subj) return;
+      d.students.forEach(s => {
+        totalStudents++;
+        const scores = s.scores || {};
+        const hasScores = Object.keys(scores).some(k => typeof scores[k] === 'number');
+        if(hasScores){
+          ratedStudents++;
+          let total = 0;
+          subj.competences.forEach(c => {
+            if(typeof scores[c.id] === 'number') total += scores[c.id];
+          });
+          totalPctSum += (total / subj.totalMax) * 100;
+        }
+      });
+    }catch(e){}
+  });
+  return {
+    rated: ratedStudents,
+    total: totalStudents,
+    avgPct: ratedStudents > 0 ? Math.round(totalPctSum / ratedStudents) : 0,
+    numSubjects: subjects.length
+  };
+}
+
+
+// PDF.js Worker
+if(window.pdfjsLib){
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+}
+
+// Eingebaute Fächer-Keys merken + Originale als Factory-Defaults bewahren (für Wiederherstellung)
+const BUILTIN_KEYS = Object.keys(SUBJECTS);
+const BUILTIN_DEFAULTS = JSON.parse(JSON.stringify(SUBJECTS));
+
+// Gelöschte Builtins beim Start entfernen
+function removeDeletedBuiltins(){
+  try{
+    const raw = localStorage.getItem(deletedBuiltinsKeyForClass());
+    if(!raw) return;
+    const deleted = JSON.parse(raw);
+    deleted.forEach(key=>{ if(SUBJECTS[key]) delete SUBJECTS[key]; });
+  }catch(e){}
+}
+function markBuiltinAsDeleted(key){
+  let deleted = [];
+  try{ deleted = JSON.parse(localStorage.getItem(deletedBuiltinsKeyForClass()) || '[]'); }catch(e){}
+  if(!deleted.includes(key)) deleted.push(key);
+  localStorage.setItem(deletedBuiltinsKeyForClass(), JSON.stringify(deleted));
+}
+function getDeletedBuiltins(){
+  try{ return JSON.parse(localStorage.getItem(deletedBuiltinsKeyForClass()) || '[]'); }catch(e){return []}
+}
+
+// Key-Helper: storage-Keys für aktuelle Klasse
+function customSubjectsKeyForClass(){
+  return CUSTOM_SUBJECTS_KEY + '_' + (currentClassId || 'default');
+}
+function deletedBuiltinsKeyForClass(){
+  return DELETED_BUILTINS_KEY + '_' + (currentClassId || 'default');
+}
+
+// Custom Subjects aus localStorage laden (pro Klasse!)
+function loadCustomSubjects(){
+  try{
+    const raw = localStorage.getItem(customSubjectsKeyForClass());
+    if(!raw) return;
+    const custom = JSON.parse(raw);
+    Object.keys(custom).forEach(key=>{
+      SUBJECTS[key] = custom[key];
+    });
+  }catch(e){console.error('Custom subjects laden fehlgeschlagen',e)}
+}
+
+function saveCustomSubjects(){
+  const custom = {};
+  Object.keys(SUBJECTS).forEach(key=>{
+    if(!BUILTIN_KEYS.includes(key)) custom[key] = SUBJECTS[key];
+  });
+  localStorage.setItem(customSubjectsKeyForClass(), JSON.stringify(custom));
+}
+
+// Kompletten SUBJECTS-Zustand für aktuelle Klasse neu aufbauen
+function rebuildSubjectsForCurrentClass(){
+  // 1. Alle aktuellen Fächer entfernen und mit Builtin-Defaults neu starten
+  Object.keys(SUBJECTS).forEach(k => { delete SUBJECTS[k]; });
+  Object.keys(BUILTIN_DEFAULTS).forEach(k => {
+    SUBJECTS[k] = JSON.parse(JSON.stringify(BUILTIN_DEFAULTS[k]));
+  });
+  // 2. Custom-Fächer dieser Klasse laden
+  loadCustomSubjects();
+  // 3. Gelöschte Builtins dieser Klasse entfernen
+  removeDeletedBuiltins();
+}
+
+// Einmaliges Migrations-Flag: alte globale Keys in Default-Klasse überführen
+(function migrateGlobalSubjectsToDefaultClass(){
+  const migrationFlag = 'multibewertung_subjects_migrated_to_class_v1';
+  if(localStorage.getItem(migrationFlag)) return;
+  const oldCustom = localStorage.getItem(CUSTOM_SUBJECTS_KEY);
+  const oldDeleted = localStorage.getItem(DELETED_BUILTINS_KEY);
+  if(oldCustom){
+    // Alte Custom-Fächer in die Default-Klasse schreiben (falls dort noch nichts existiert)
+    const defaultKey = CUSTOM_SUBJECTS_KEY + '_default';
+    if(!localStorage.getItem(defaultKey)){
+      localStorage.setItem(defaultKey, oldCustom);
+    }
+  }
+  if(oldDeleted){
+    const defaultKey = DELETED_BUILTINS_KEY + '_default';
+    if(!localStorage.getItem(defaultKey)){
+      localStorage.setItem(defaultKey, oldDeleted);
+    }
+  }
+  localStorage.setItem(migrationFlag, '1');
+})();
+
+// Fächer für aktuelle Klasse aufbauen
+rebuildSubjectsForCurrentClass();
+
+// Aktives Fach (wird beim Start geladen)
+let currentSubjectKey = localStorage.getItem(CURRENT_SUBJECT_KEY);
+if(!currentSubjectKey || !SUBJECTS[currentSubjectKey]){
+  currentSubjectKey = Object.keys(SUBJECTS)[0] || null;
+}
+
+// Diese Variablen werden bei jedem Fach-Wechsel neu gesetzt
+let COMPETENCES, TOTAL_MAX, NUM_STUDENTS, STORAGE_KEY, data;
+let currentView = 0; // 0 = overview, 1..N = student
+
+function applySubject(){
+  const subj = SUBJECTS[currentSubjectKey];
+  COMPETENCES = subj.competences;
+  TOTAL_MAX = subj.totalMax;
+  NUM_STUDENTS = subj.numStudents;
+  STORAGE_KEY = 'bewertung_' + (currentClassId || 'default') + '_' + currentSubjectKey + '_v1';
+
+  // Header-Texte aktualisieren
+  document.getElementById('appTitle').textContent = subj.title;
+  document.getElementById('appSubtitle').textContent = subj.subtitle + ' · Automatisches Speichern aktiv';
+  document.title = subj.title;
+
+  // Info-Text neben Dropdown
+  data = loadData();
+  document.getElementById('subjectInfo').textContent =
+    subj.competences.length + ' Kompetenzen · ' + subj.totalMax + ' Punkte max · ' + data.students.length + ' Schüler';
+
+  // Lösch-Button immer zeigen (alle Fächer löschbar)
+  const delBtn = document.getElementById('deleteSubjectBtn');
+  if(delBtn){
+    delBtn.style.display = 'inline-block';
+  }
+
+  currentView = 0;
+}
+
+// =============================================================
+// SPLASH ANIMATION (Logo dreht sich)
+// =============================================================
+function showSplash(){
+  const overlay = document.getElementById('splashOverlay');
+  if(!overlay) return;
+  // Falls gerade eine Animation läuft: stoppen und neu starten
+  overlay.classList.remove('show');
+  // Force reflow, damit CSS-Animation neu startet
+  void overlay.offsetWidth;
+  overlay.classList.add('show');
+  // Nach der Animation (0.8s + 0.25s fade) das Overlay wieder verstecken
+  clearTimeout(showSplash._t);
+  showSplash._t = setTimeout(()=>{
+    overlay.classList.remove('show');
+  }, 850);
+}
+
+function switchSubject(key){
+  if(!SUBJECTS[key]) return;
+  currentSubjectKey = key;
+  localStorage.setItem(CURRENT_SUBJECT_KEY, key);
+  showSplash();
+  applySubject();
+  renderTabs();
+  render();
+}
+
+function populateSubjectDropdown(){
+  const sel = document.getElementById('subjectSelect');
+  const keys = Object.keys(SUBJECTS);
+  if(keys.length === 0){
+    sel.innerHTML = '<option value="">— Keine Fächer vorhanden —</option>';
+    sel.disabled = true;
+    return;
+  }
+  sel.disabled = false;
+  sel.innerHTML = keys.map(key=>{
+    const s = SUBJECTS[key];
+    const selected = key === currentSubjectKey ? 'selected' : '';
+    const tag = BUILTIN_KEYS.includes(key) ? '' : ' (eigenes)';
+    return `<option value="${key}" ${selected}>${s.title}${tag}</option>`;
+  }).join('');
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const loaded = JSON.parse(raw);
+      if(loaded.students && loaded.students.length < 1){
+        loaded.students.push({name:'',notes:'',scores:{}});
+      }
+      return loaded;
+    }
+  }catch(e){}
+  return {students: Array.from({length:NUM_STUDENTS},()=>({name:'',notes:'',scores:{}}))};
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    showSaved();
+  }catch(e){console.error(e)}
+}
+
+function showSaved(){
+  const el = document.getElementById('saveIndicator');
+  el.classList.add('show');
+  clearTimeout(showSaved._t);
+  showSaved._t = setTimeout(()=>el.classList.remove('show'), 1200);
+}
+
+function studentTotal(i){
+  const s = data.students[i];
+  let total = 0;
+  COMPETENCES.forEach(c=>{
+    if(typeof s.scores[c.id] === 'number') total += s.scores[c.id];
+  });
+  // Auf 1 Dezimalstelle runden (verhindert Floating-Point-Artefakte bei Addition)
+  return Math.round(total * 10) / 10;
+}
+
+function studentPercent(i){
+  return Math.round((studentTotal(i)/TOTAL_MAX)*100);
+}
+
+function pctClass(pct){
+  if(pct>=80) return 'pct-high';
+  if(pct>=60) return 'pct-mid';
+  if(pct>=40) return 'pct-low';
+  return 'pct-fail';
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  const n = data.students.length;
+  let html = `<button class="tab overview ${currentView===0?'active':''}" onclick="switchView(0)"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 20V10M18 20V4M6 20v-4"/></svg> Übersicht</button>`;
+  for(let i=0;i<n;i++){
+    const name = data.students[i].name || `Schüler ${i+1}`;
+    const active = currentView === i+1 ? 'active' : '';
+    html += `<button class="tab ${active}" onclick="switchView(${i+1})">${escapeHtml(name)}</button>`;
+  }
+  html += `<button class="tab" style="background:var(--success);color:white" onclick="addStudent()" title="Schüler hinzufügen"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> Schüler</button>`;
+  tabs.innerHTML = html;
+}
+
+function switchView(v){
+  currentView = v;
+  renderTabs();
+  render();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+// Erzeugt sinnvolle Button-Stufen für eine gegebene Max-Punktzahl
+function generateSteps(max){
+  max = parseInt(max,10) || 1;
+  // Immer in 2er-Schritten: 0, 2, 4, 6, 8, 10, 12, ...
+  // Bei max ≤ 2: in 1er-Schritten (sonst gäbe es nur 0 und 2)
+  if(max <= 2){
+    return Array.from({length:max+1}, (_,i)=>i);
+  }
+  const arr = [];
+  for(let v=0; v<=max; v+=2) arr.push(v);
+  // Falls max ungerade ist (z.B. 7 oder 15), max als letzten Wert ergänzen
+  if(arr[arr.length-1] !== max) arr.push(max);
+  return arr;
+}
+
+function renderOverview(){
+  // Hero-Stats berechnen
+  const numStudents = data.students.length;
+  const rated = data.students.filter((s,i)=>{
+    return COMPETENCES.some(c => typeof s.scores[c.id] === 'number');
+  }).length;
+  const avgPct = numStudents > 0
+    ? Math.round(data.students.reduce((sum,_,i)=>sum + studentPercent(i), 0) / numStudents)
+    : 0;
+  const topPct = numStudents > 0
+    ? Math.max(...data.students.map((_,i)=>studentPercent(i)))
+    : 0;
+
+  let rows = '';
+  for(let i=0;i<data.students.length;i++){
+    const s = data.students[i];
+    const name = s.name || `Schüler ${i+1}`;
+    const total = studentTotal(i);
+    const pct = studentPercent(i);
+    const cls = pctClass(pct);
+    const initials = getInitials(name);
+    const avatarColor = getAvatarColor(i);
+    let cells = '';
+    COMPETENCES.forEach(c=>{
+      const v = s.scores[c.id];
+      const compPct = typeof v === 'number' ? Math.round((v/c.max)*100) : -1;
+      let cellClass = '';
+      if(compPct >= 80) cellClass = 'cell-high';
+      else if(compPct >= 60) cellClass = 'cell-mid';
+      else if(compPct >= 40) cellClass = 'cell-low';
+      else if(compPct >= 0) cellClass = 'cell-fail';
+      cells += `<td class="${cellClass}">${v===undefined?'<span class="cell-empty">–</span>':v+'<span class="cell-max">/'+c.max+'</span>'}</td>`;
+    });
+    const hasAnyScore = COMPETENCES.some(c => typeof s.scores[c.id] === 'number');
+    rows += `<tr onclick="switchView(${i+1})" style="cursor:pointer">
+      <td class="name-cell">
+        <div class="student-cell">
+          <span class="student-avatar" style="background:${avatarColor}">${escapeHtml(initials)}</span>
+          <span class="student-name-text">${escapeHtml(name)}</span>
+        </div>
+      </td>
+      ${cells}
+      <td class="total-cell">${total}<span class="cell-max">/${TOTAL_MAX}</span></td>
+      <td class="pct-cell ${cls}">
+        ${hasAnyScore ? `<span class="pct-badge ${cls}-badge">${pct}%</span>` : '<span class="cell-empty">–</span>'}
+      </td>
+    </tr>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-label">Schüler</div>
+        <div class="hero-stat-value">${numStudents}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Bewertet</div>
+        <div class="hero-stat-value">${rated}<span class="hero-stat-sub">/${numStudents}</span></div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Klassenschnitt</div>
+        <div class="hero-stat-value ${pctClass(avgPct)}">${avgPct}<span class="hero-stat-sub">%</span></div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-label">Bester</div>
+        <div class="hero-stat-value ${pctClass(topPct)}">${topPct}<span class="hero-stat-sub">%</span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <h2 class="card-title">Gesamtübersicht</h2>
+        <p class="card-subtitle">Klicke auf eine Zeile zum Bearbeiten</p>
+      </div>
+      <div style="overflow-x:auto;margin:0 -28px">
+        <table class="overview-table">
+          <thead>
+            <tr>
+              <th>Schüler</th>
+              ${COMPETENCES.map((c,i)=>`<th title="${escapeHtml(c.text)}">K${i+1}<br><small>${c.max}P</small></th>`).join('')}
+              <th>Total</th>
+              <th>Score</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
+
+function getInitials(name){
+  if(!name || !name.trim()) return '?';
+  const parts = name.trim().split(/\s+/);
+  if(parts.length === 1) return parts[0].substring(0,2).toUpperCase();
+  return (parts[0][0] + parts[parts.length-1][0]).toUpperCase();
+}
+
+function getAvatarColor(i){
+  // Sanfte, professionelle Avatar-Farben (Stripe-Stil)
+  const colors = [
+    '#3E8AAF', '#C9A227', '#6B7280', '#2A6685',
+    '#B18E1C', '#4B5563', '#8BC5DE', '#D1D7DE'
+  ];
+  return colors[i % colors.length];
+}
+
+function renderStudent(i){
+  const s = data.students[i];
+  let compsHtml = '';
+  COMPETENCES.forEach((c,idx)=>{
+    const selected = s.scores[c.id];
+    let buttons = '';
+    // Button steps: immer in 2er-Schritten
+    const steps = generateSteps(c.max);
+    steps.forEach(v=>{
+      const sel = selected===v?'selected':'';
+      buttons += `<button class="point-btn ${sel}" data-comp="${c.id}" onclick="setScore(${i},'${c.id}',${v},event)">${v}</button>`;
+    });
+    // Manueller Wert: zeigt aktuellen Wert nur wenn er nicht in den Buttons ist
+    const manualValue = (typeof selected === 'number' && !steps.includes(selected)) ? selected : '';
+    // Status-Klasse für farbigen Balken links
+    let statusClass = 'status-empty';
+    let compPct = 0;
+    if(typeof selected === 'number'){
+      compPct = Math.round((selected / c.max) * 100);
+      if(compPct >= 80) statusClass = 'status-high';
+      else if(compPct >= 60) statusClass = 'status-mid';
+      else if(compPct >= 40) statusClass = 'status-low';
+      else statusClass = 'status-fail';
+    }
+    compsHtml += `
+      <div class="competence ${statusClass}">
+        <div class="competence-header">
+          <div class="competence-title">
+            <span class="comp-badge">K${idx+1}</span>
+            <span class="comp-text">${escapeHtml(c.text)}</span>
+          </div>
+          <div class="comp-meta">
+            ${typeof selected === 'number' ? `<span class="comp-score">${selected}<span class="comp-score-max">/${c.max}</span></span>` : ''}
+            <div class="max-points">${typeof selected === 'number' ? compPct+'%' : 'max. '+c.max+' P'}</div>
+          </div>
+        </div>
+        <div class="comp-progress"><div class="comp-progress-fill" style="width:${compPct}%"></div></div>
+        <div class="points-row">
+          <span class="slider-label">Punkte:</span>
+          ${buttons}
+          <span class="manual-score" title="Beliebigen Wert eingeben (auch Dezimalzahlen wie 7.5)">
+            <label><svg class="icon" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></label>
+            <input type="number" min="0" max="${c.max}" step="0.5"
+              value="${manualValue}"
+              placeholder="manuell"
+              onchange="setManualScore(${i},'${c.id}',this.value,${c.max},event)"
+              onkeydown="if(event.key==='Enter')this.blur()">
+            <span class="unit">/ ${c.max}</span>
+          </span>
+        </div>
+      </div>`;
+  });
+
+  const total = studentTotal(i);
+  const pct = studentPercent(i);
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <input type="text" class="student-name" id="nameInput"
+        placeholder="Schülername eingeben..."
+        value="${escapeHtml(s.name)}"
+        oninput="updateName(${i}, this.value)">
+
+      ${compsHtml}
+
+      <label class="notes-label"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/></svg> Notizen zum Schüler</label>
+      <textarea class="notes" placeholder="Beobachtungen, Anmerkungen, Feedback..."
+        oninput="updateNotes(${i}, this.value)">${escapeHtml(s.notes)}</textarea>
+
+      <div class="summary">
+        <div class="summary-ring-wrap">
+          <svg class="summary-ring" viewBox="0 0 120 120" width="120" height="120">
+            <circle class="ring-bg" cx="60" cy="60" r="52" />
+            <circle class="ring-fg ${pctClass(pct)}-stroke" cx="60" cy="60" r="52"
+              stroke-dasharray="${(pct/100)*326.73} 326.73" transform="rotate(-90 60 60)" />
+          </svg>
+          <div class="summary-ring-text">
+            <div class="summary-ring-pct ${pctClass(pct)}">${pct}<span class="pct-sign">%</span></div>
+            <div class="summary-ring-label">Gesamt</div>
+          </div>
+        </div>
+        <div class="summary-stats">
+          <div class="summary-item">
+            <div class="summary-label">Punkte</div>
+            <div class="summary-value">${total}<span class="summary-sub"> / ${TOTAL_MAX}</span></div>
+          </div>
+          <div class="summary-item">
+            <div class="summary-label">Bewertet</div>
+            <div class="summary-value">${COMPETENCES.filter(c=>typeof s.scores[c.id]==='number').length}<span class="summary-sub"> / ${COMPETENCES.length}</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-secondary" onclick="switchView(0)"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M19 12H5M12 19l-7-7 7-7"/></svg> Zur Übersicht</button>
+        ${i>0?`<button class="btn btn-secondary" onclick="switchView(${i})">&larr; Vorheriger</button>`:''}
+        ${i<data.students.length-1?`<button class="btn btn-secondary" onclick="switchView(${i+2})">Nächster &rarr;</button>`:''}
+        <button class="btn" style="background:var(--warning);color:white" onclick="resetStudent(${i})"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></svg> Zurücksetzen</button>
+        <button class="btn btn-danger" onclick="deleteStudent(${i})"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6M10 11v6M14 11v6"/></svg> Schüler löschen</button>
+        <button class="btn" onclick="exportStudentPDF(${i})"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg> Einzel-PDF</button>
+      </div>
+    </div>`;
+}
+
+function setScore(studentIdx, compId, value, event){
+  data.students[studentIdx].scores[compId] = value;
+  saveData();
+
+  // Trigger particle effect at click position
+  if(event){
+    spawnParticles(event.clientX, event.clientY);
+  }
+
+  render();
+  renderTabs();
+
+  // After re-render, animate ONLY the button for this specific competence
+  requestAnimationFrame(()=>{
+    // Nur der Button der geklickten Kompetenz (compId) mit dem selektierten Wert
+    const btn = document.querySelector(`.point-btn.selected[data-comp="${compId}"]`);
+    if(btn){
+      btn.classList.add('just-clicked');
+      setTimeout(()=>btn.classList.remove('just-clicked'), 600);
+    }
+    // Bump total number
+    const totals = document.querySelectorAll('.summary-value');
+    totals.forEach(t=>{
+      t.classList.add('bump');
+      setTimeout(()=>t.classList.remove('bump'), 500);
+    });
+  });
+}
+
+function setManualScore(studentIdx, compId, rawValue, max, event){
+  // Leeres Feld → Score entfernen
+  if(rawValue === '' || rawValue === null || rawValue === undefined){
+    delete data.students[studentIdx].scores[compId];
+    saveData();
+    render();
+    renderTabs();
+    return;
+  }
+  // Komma in Punkt umwandeln, parsen
+  let v = parseFloat(String(rawValue).replace(',', '.'));
+  if(isNaN(v)){
+    alert('Bitte eine gültige Zahl eingeben.');
+    return;
+  }
+  // Auf erlaubten Bereich begrenzen
+  if(v < 0) v = 0;
+  if(v > max) v = max;
+  // Auf 1 Dezimalstelle runden (falls nötig)
+  v = Math.round(v * 10) / 10;
+
+  data.students[studentIdx].scores[compId] = v;
+  saveData();
+
+  // Particle-Effekt am Eingabefeld
+  if(event && event.target){
+    const rect = event.target.getBoundingClientRect();
+    spawnParticles(rect.left + rect.width/2, rect.top + rect.height/2);
+  }
+
+  render();
+  renderTabs();
+
+  // Total-Wert bumpen
+  requestAnimationFrame(()=>{
+    const totals = document.querySelectorAll('.summary-value');
+    totals.forEach(t=>{
+      t.classList.add('bump');
+      setTimeout(()=>t.classList.remove('bump'), 500);
+    });
+  });
+}
+
+function spawnParticles(x, y){
+  const colors = ['#C9A227','#F5EBC4','#8BC5DE','#FFFFFF'];
+  for(let i=0;i<12;i++){
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    p.style.background = colors[i % colors.length];
+    const angle = (Math.PI*2 * i)/12;
+    const dist = 60 + Math.random()*40;
+    p.style.setProperty('--dx', Math.cos(angle)*dist + 'px');
+    p.style.setProperty('--dy', Math.sin(angle)*dist + 'px');
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 800);
+  }
+}
+
+function updateName(i, val){
+  data.students[i].name = val;
+  saveData();
+  // Update tab label live
+  renderTabs();
+}
+
+function updateNotes(i, val){
+  data.students[i].notes = val;
+  saveData();
+}
+
+// =============================================================
+// DASHBOARD (Klassen-Übersicht)
+// =============================================================
+function renderDashboard(){
+  // Header-Titel anpassen
+  const at = document.getElementById('appTitle');
+  const as = document.getElementById('appSubtitle');
+  if(at) at.textContent = 'Klassen-Dashboard';
+  if(as) as.textContent = 'Verwalte deine Klassen und starte eine Bewertung';
+
+  // Tabs ausblenden im Dashboard-Modus
+  document.getElementById('tabs').innerHTML = '';
+
+  // Subject-Bar verstecken
+  const sb = document.querySelector('.subject-bar');
+  if(sb) sb.style.display = 'none';
+
+  // Action-Buttons im Header ausblenden (im Dashboard brauchen wir nur "+ Klasse")
+  const ha = document.querySelector('.header-actions');
+  if(ha) ha.style.display = 'none';
+
+  if(CLASSES.length === 0){
+    document.getElementById('content').innerHTML = `
+      <div class="card" style="text-align:center;padding:60px 30px">
+        <div style="color:var(--blue-dark);margin-bottom:20px;display:flex;justify-content:center">
+          <svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>
+          </svg>
+        </div>
+        <h2 style="color:var(--text);margin-bottom:12px">Noch keine Klassen</h2>
+        <p style="color:var(--muted);font-size:15px;margin:0 auto 28px;max-width:500px">
+          Erstelle deine erste Klasse, um mit dem Bewerten zu beginnen.
+        </p>
+        <button class="btn" onclick="openCreateClassModal()">
+          <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          Erste Klasse erstellen
+        </button>
+      </div>`;
+    return;
+  }
+
+  // Klassen-Karten rendern
+  let cards = '';
+  CLASSES.forEach(cls => {
+    const prog = getClassProgress(cls.id);
+    const initials = cls.name.trim().substring(0,2).toUpperCase();
+    const ratingPct = prog.total > 0 ? Math.round((prog.rated / prog.total) * 100) : 0;
+
+    cards += `
+      <div class="class-card" onclick="openClass('${cls.id}')">
+        <div class="class-card-header">
+          <div class="class-avatar" style="background:${cls.color}">${escapeHtml(cls.icon || initials)}</div>
+          <button class="class-card-menu" onclick="event.stopPropagation();openClassMenu('${cls.id}',event)" title="Optionen">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+            </svg>
+          </button>
+        </div>
+        <h3 class="class-card-title">${escapeHtml(cls.name)}</h3>
+        <div class="class-card-stats">
+          <div class="class-stat">
+            <span class="class-stat-value">${prog.numSubjects || 0}</span>
+            <span class="class-stat-label">Fächer</span>
+          </div>
+          <div class="class-stat">
+            <span class="class-stat-value">${prog.total}</span>
+            <span class="class-stat-label">Schüler</span>
+          </div>
+          <div class="class-stat">
+            <span class="class-stat-value ${pctClass(prog.avgPct)}">${prog.avgPct}<span style="font-size:13px;opacity:.6">%</span></span>
+            <span class="class-stat-label">Schnitt</span>
+          </div>
+        </div>
+        <div class="class-card-progress">
+          <div class="class-card-progress-label">
+            <span>${prog.rated}/${prog.total} Schüler bewertet</span>
+            <span>${ratingPct}%</span>
+          </div>
+          <div class="class-card-progress-bar">
+            <div class="class-card-progress-fill" style="width:${ratingPct}%;background:${cls.color}"></div>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  document.getElementById('content').innerHTML = `
+    <div class="dashboard-header">
+      <div>
+        <h2 class="dashboard-title">Deine Klassen</h2>
+        <p class="dashboard-subtitle">${CLASSES.length} ${CLASSES.length === 1 ? 'Klasse' : 'Klassen'}</p>
+      </div>
+      <button class="btn" onclick="openCreateClassModal()">
+        <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+        Neue Klasse
+      </button>
+    </div>
+    <div class="class-grid">${cards}</div>
+  `;
+}
+
+function openClass(classId){
+  const cls = getClassById(classId);
+  if(!cls) return;
+  currentClassId = classId;
+  localStorage.setItem(CURRENT_CLASS_KEY, classId);
+  currentView_app = 'class';
+  localStorage.setItem(APP_VIEW_KEY, 'class');
+
+  // WICHTIG: Fächer für diese spezifische Klasse neu aufbauen
+  rebuildSubjectsForCurrentClass();
+  populateSubjectDropdown();
+
+  // Elemente wieder einblenden
+  const sb = document.querySelector('.subject-bar');
+  if(sb) sb.style.display = '';
+  const ha = document.querySelector('.header-actions');
+  if(ha) ha.style.display = '';
+
+  // Fach wiederherstellen / erstes verfügbares wählen
+  // (Aktuelle Auswahl könnte in dieser Klasse nicht existieren)
+  if(!currentSubjectKey || !SUBJECTS[currentSubjectKey]){
+    currentSubjectKey = Object.keys(SUBJECTS)[0] || null;
+    if(currentSubjectKey) localStorage.setItem(CURRENT_SUBJECT_KEY, currentSubjectKey);
+  }
+  if(currentSubjectKey){
+    showSplash();
+    applySubject();
+    renderTabs();
+    renderClassView();
+  } else {
+    // Klasse ohne Fächer → leerer Zustand, der direkt zum Upload animiert
+    renderEmptyState();
+  }
+}
+
+function goToDashboard(){
+  currentView_app = 'dashboard';
+  localStorage.setItem(APP_VIEW_KEY, 'dashboard');
+  renderDashboard();
+}
+
+function renderClassView(){
+  // Breadcrumb über dem Content einblenden
+  const cls = getClassById(currentClassId);
+  const breadcrumbHtml = cls ? `
+    <div class="breadcrumb">
+      <button class="breadcrumb-btn" onclick="goToDashboard()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Dashboard
+      </button>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-class" style="border-left:3px solid ${cls.color}">${escapeHtml(cls.name)}</span>
+    </div>` : '';
+
+  // Breadcrumb direkt vor dem Content-Container einfügen
+  let breadcrumbEl = document.getElementById('breadcrumb');
+  if(!breadcrumbEl){
+    breadcrumbEl = document.createElement('div');
+    breadcrumbEl.id = 'breadcrumb';
+    const contentEl = document.getElementById('content');
+    contentEl.parentNode.insertBefore(breadcrumbEl, contentEl);
+  }
+  breadcrumbEl.innerHTML = breadcrumbHtml;
+
+  render();
+}
+
+function render(){
+  if(currentView_app === 'dashboard'){
+    // Breadcrumb verstecken im Dashboard
+    const bc = document.getElementById('breadcrumb');
+    if(bc) bc.innerHTML = '';
+    renderDashboard();
+    return;
+  }
+  if(currentView===0) renderOverview();
+  else renderStudent(currentView-1);
+}
+
+// =============================================================
+// KLASSEN-MODAL (Erstellen / Bearbeiten / Löschen)
+// =============================================================
+function openCreateClassModal(){
+  const modal = document.getElementById('classModal');
+  const colors = CLASS_COLORS.map((col,i) =>
+    `<button type="button" class="color-swatch ${i===0?'selected':''}" data-color="${col}" style="background:${col}" onclick="selectClassColor(this)"></button>`
+  ).join('');
+  document.getElementById('classModalTitle').textContent = 'Neue Klasse';
+  document.getElementById('classModalBody').innerHTML = `
+    <div class="form-field">
+      <label for="className">Klassenname *</label>
+      <input type="text" id="className" placeholder="z.B. DC2IN 2025/26" autofocus>
+    </div>
+    <div class="form-field">
+      <label>Farbe</label>
+      <div class="color-swatches">${colors}</div>
+    </div>
+  `;
+  document.getElementById('classModalFooter').innerHTML = `
+    <button class="btn btn-secondary" onclick="closeClassModal()">Abbrechen</button>
+    <button class="btn" onclick="submitCreateClass()">
+      <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      Klasse erstellen
+    </button>
+  `;
+  modal.classList.add('show');
+  setTimeout(()=>document.getElementById('className')?.focus(), 100);
+  document.getElementById('className').addEventListener('keydown', e=>{
+    if(e.key === 'Enter') submitCreateClass();
+  });
+}
+
+function selectClassColor(btn){
+  document.querySelectorAll('.color-swatch').forEach(s => s.classList.remove('selected'));
+  btn.classList.add('selected');
+}
+
+function submitCreateClass(){
+  const name = document.getElementById('className').value.trim();
+  if(!name || name.length < 2){
+    alert('Bitte einen Namen mit mindestens 2 Zeichen eingeben.');
+    return;
+  }
+  const selColor = document.querySelector('.color-swatch.selected');
+  const color = selColor ? selColor.dataset.color : CLASS_COLORS[0];
+  createClass(name, color);
+  closeClassModal();
+  renderDashboard();
+}
+
+function closeClassModal(){
+  document.getElementById('classModal').classList.remove('show');
+}
+
+let _classMenuId = null;
+function openClassMenu(classId, event){
+  _classMenuId = classId;
+  const existing = document.getElementById('classMenuPopup');
+  if(existing) existing.remove();
+
+  const rect = event.target.closest('button').getBoundingClientRect();
+  const menu = document.createElement('div');
+  menu.id = 'classMenuPopup';
+  menu.className = 'class-menu-popup';
+  menu.style.top = (rect.bottom + 6) + 'px';
+  menu.style.left = Math.max(10, rect.right - 180) + 'px';
+  menu.innerHTML = `
+    <div class="menu-item" onclick="renameClassPrompt()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Umbenennen
+    </div>
+    <div class="menu-item danger" onclick="deleteClassPrompt()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+      Löschen
+    </div>
+  `;
+  document.body.appendChild(menu);
+  setTimeout(()=>document.addEventListener('click', closeClassMenu, {once:true}), 10);
+}
+
+function closeClassMenu(){
+  const m = document.getElementById('classMenuPopup');
+  if(m) m.remove();
+  _classMenuId = null;
+}
+
+function renameClassPrompt(){
+  const cls = getClassById(_classMenuId);
+  closeClassMenu();
+  if(!cls) return;
+  const newName = prompt('Neuer Name für "' + cls.name + '":', cls.name);
+  if(newName && newName.trim().length >= 2){
+    renameClass(cls.id, newName);
+    renderDashboard();
+  }
+}
+
+function deleteClassPrompt(){
+  const cls = getClassById(_classMenuId);
+  closeClassMenu();
+  if(!cls) return;
+  if(confirm('Klasse "' + cls.name + '" wirklich löschen?\n\nAlle Schülerdaten dieser Klasse gehen verloren. Das kann nicht rückgängig gemacht werden.')){
+    deleteClass(cls.id);
+    // Falls aktuelle Klasse gelöscht wurde
+    if(currentClassId === cls.id){
+      currentClassId = CLASSES[0] ? CLASSES[0].id : null;
+      if(currentClassId) localStorage.setItem(CURRENT_CLASS_KEY, currentClassId);
+      else localStorage.removeItem(CURRENT_CLASS_KEY);
+    }
+    renderDashboard();
+  }
+}
+
+
+function resetAll(){
+  if(!currentSubjectKey || !SUBJECTS[currentSubjectKey]){
+    alert('Kein Fach ausgewählt.');
+    return;
+  }
+  const subjName = SUBJECTS[currentSubjectKey].title;
+  if(confirm('Wirklich ALLE Bewertungen für "' + subjName + '" löschen?\n\nDas kann nicht rückgängig gemacht werden.\nAndere Fächer bleiben unberührt.')){
+    data = {students: Array.from({length:NUM_STUDENTS},()=>({name:'',notes:'',scores:{}}))};
+    saveData();
+    currentView = 0;
+    renderTabs();
+    render();
+  }
+}
+
+function addStudent(){
+  data.students.push({name:'', notes:'', scores:{}});
+  saveData();
+  currentView = data.students.length;
+  renderTabs();
+  render();
+}
+
+function deleteStudent(i){
+  const s = data.students[i];
+  const name = s.name || 'Schüler '+(i+1);
+  if(data.students.length <= 1){
+    alert('Es muss mindestens ein Schüler vorhanden sein.');
+    return;
+  }
+  if(confirm('Schüler "'+name+'" komplett löschen?\nAlle Daten dieses Schülers gehen verloren.')){
+    data.students.splice(i, 1);
+    saveData();
+    currentView = 0;
+    renderTabs();
+    render();
+  }
+}
+
+function resetStudent(i){
+  const s = data.students[i];
+  const name = s.name || 'Schüler '+(i+1);
+  if(confirm('Alle Bewertungen und Notizen von "'+name+'" zurücksetzen?\n(Name bleibt erhalten)')){
+    data.students[i].scores = {};
+    data.students[i].notes = '';
+    saveData();
+    render();
+    renderTabs();
+  }
+}
+
+// === EasyEval Logo direkt ins PDF zeichnen (vektorbasiert, immer scharf) ===
+function drawEasyEvalLogoPDF(doc, x, y, scale){
+  scale = scale || 0.5;
+  // Golden "EasyEval" Titel
+  doc.setFont(undefined, 'bold');
+  doc.setFontSize(18*scale);
+  doc.setTextColor(242, 194, 0); // Gold
+  doc.text('EasyEval', x, y + 8*scale);
+  // Feine Unterlinie in Gold
+  doc.setDrawColor(201, 162, 39);
+  doc.setLineWidth(0.3*scale);
+  doc.line(x, y + 10*scale, x + 38*scale, y + 10*scale);
+  // Tagline (dezent, kleiner)
+  doc.setFont(undefined, 'normal');
+  doc.setFontSize(5*scale);
+  doc.setTextColor(200, 200, 200);
+  doc.text('created by Andy Schouller', x, y + 13.5*scale);
+}
+
+// Alias für Rückwärtskompatibilität - alte Aufrufe funktionieren weiter
+function drawLtcLogoPDF(doc, x, y, scale){
+  drawEasyEvalLogoPDF(doc, x, y, scale);
+}
+
+function exportStudentPDF(i){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 14;
+  const maxW = pageW - margin*2;
+  const bottomLimit = pageH - 20;
+  const subj = SUBJECTS[currentSubjectKey];
+  const s = data.students[i];
+  const name = s.name || 'Schüler '+(i+1);
+  let y;
+
+  function pageHeader(title){
+    doc.setFillColor(74,74,74);
+    doc.rect(0,0,pageW,28,'F');
+    doc.setFillColor(242,194,0);
+    doc.rect(0,28,pageW,2,'F');
+    // Logo rechts oben
+    drawLtcLogoPDF(doc, pageW-48, 4, 0.6);
+    // Titel links
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(15);
+    doc.setFont(undefined,'bold');
+    doc.text(title, margin, 13);
+    doc.setFontSize(9);
+    doc.setFont(undefined,'normal');
+    doc.setTextColor(242,194,0);
+    doc.text(subj.title, margin, 20);
+    doc.setTextColor(180,180,180);
+    doc.setFontSize(8);
+    doc.text(new Date().toLocaleDateString('de-DE'), margin, 25);
+    doc.setTextColor(51,51,51);
+    return 38;
+  }
+
+  function checkBreak(needed, title){
+    if(y + needed > bottomLimit){
+      addFooter();
+      doc.addPage();
+      y = pageHeader(title || name);
+    }
+  }
+
+  function addFooter(){
+    doc.setFontSize(7);
+    doc.setTextColor(180,180,180);
+    const classInfo = currentClassId && getClassById(currentClassId) ? getClassById(currentClassId).name + '  ·  ' : '';
+    doc.text('EasyEval  ·  created by Andy Schouller  ·  '+classInfo+subj.title+'  ·  '+new Date().toLocaleDateString('de-DE'), margin, pageH-8);
+    doc.text('Seite '+doc.internal.getCurrentPageInfo().pageNumber, pageW-margin, pageH-8, {align:'right'});
+  }
+
+  // === SEITE AUFBAUEN ===
+  y = pageHeader(name);
+
+  // Kompetenzen-Überschrift
+  doc.setFontSize(12);
+  doc.setTextColor(74,74,74);
+  doc.setFont(undefined,'bold');
+  doc.text('Kompetenzen', margin, y);
+  doc.setFont(undefined,'normal');
+  y += 8;
+
+  COMPETENCES.forEach((c,idx)=>{
+    const v = s.scores[c.id];
+    const scoreText = v===undefined ? '–' : String(v);
+    const pct = v!==undefined ? Math.round((v/c.max)*100) : -1;
+    const lines = doc.splitTextToSize(c.text, maxW - 12);
+    const blockH = 10 + lines.length * 4.5 + 6;
+
+    checkBreak(blockH, name);
+
+    // Kompetenz-Box
+    doc.setFillColor(248,248,245);
+    doc.roundedRect(margin, y-2, maxW, blockH - 3, 2, 2, 'F');
+    // Goldene Seitenleiste
+    doc.setFillColor(242,194,0);
+    doc.rect(margin, y-2, 2.5, blockH - 3, 'F');
+
+    // Kompetenz-Nummer + Punkte
+    doc.setFontSize(10);
+    doc.setFont(undefined,'bold');
+    doc.setTextColor(242,194,0);
+    doc.text('K'+(idx+1), margin+6, y+3);
+
+    // Punkte rechts ausgerichtet
+    doc.setFontSize(11);
+    if(pct>=80) doc.setTextColor(39,174,96);
+    else if(pct>=60) doc.setTextColor(200,170,0);
+    else if(pct>=40) doc.setTextColor(230,126,34);
+    else if(pct>=0) doc.setTextColor(231,76,60);
+    else doc.setTextColor(150,150,150);
+    doc.text(scoreText + ' / ' + c.max + ' P', pageW-margin-2, y+3, {align:'right'});
+
+    // Fortschrittsbalken
+    const barX = margin + 6;
+    const barY = y + 6;
+    const barW = maxW - 14;
+    const barH = 2.5;
+    doc.setFillColor(220,220,220);
+    doc.roundedRect(barX, barY, barW, barH, 1, 1, 'F');
+    if(pct > 0){
+      if(pct>=80) doc.setFillColor(39,174,96);
+      else if(pct>=60) doc.setFillColor(242,194,0);
+      else if(pct>=40) doc.setFillColor(230,126,34);
+      else doc.setFillColor(231,76,60);
+      doc.roundedRect(barX, barY, barW*(pct/100), barH, 1, 1, 'F');
+    }
+
+    // Beschreibungstext
+    doc.setFont(undefined,'normal');
+    doc.setTextColor(70,70,70);
+    doc.setFontSize(8);
+    doc.text(lines, margin+6, barY + barH + 4);
+
+    y += blockH + 2;
+  });
+
+  // Gesamt-Box
+  checkBreak(20, name);
+  y += 3;
+  doc.setFillColor(255,248,214);
+  doc.setDrawColor(242,194,0);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(margin, y-4, maxW, 14, 3, 3, 'FD');
+  doc.setFont(undefined,'bold');
+  doc.setTextColor(74,74,74);
+  doc.setFontSize(14);
+  const total = studentTotal(i);
+  const pct = studentPercent(i);
+  doc.text('Gesamt: '+total+' / '+TOTAL_MAX+' P', margin+6, y+4);
+  // Prozent rechts, farbig
+  if(pct>=80) doc.setTextColor(39,174,96);
+  else if(pct>=60) doc.setTextColor(200,170,0);
+  else if(pct>=40) doc.setTextColor(230,126,34);
+  else doc.setTextColor(231,76,60);
+  doc.text(pct+' %', pageW-margin-4, y+4, {align:'right'});
+  y += 20;
+
+  // Notizen
+  if(s.notes && s.notes.trim()){
+    checkBreak(16, name);
+    doc.setFont(undefined,'bold');
+    doc.setTextColor(242,194,0);
+    doc.setFontSize(11);
+    doc.text('Notizen', margin, y);
+    y += 6;
+
+    doc.setFillColor(248,248,245);
+    doc.setFont(undefined,'normal');
+    doc.setTextColor(70,70,70);
+    doc.setFontSize(9);
+    const noteLines = doc.splitTextToSize(s.notes, maxW - 4);
+
+    // Box um Notizen
+    const notesH = noteLines.length * 4.5 + 6;
+    checkBreak(notesH, name);
+    doc.roundedRect(margin, y-3, maxW, notesH, 2, 2, 'F');
+
+    for(let li=0; li<noteLines.length; li++){
+      if(y > bottomLimit){
+        addFooter();
+        doc.addPage();
+        y = pageHeader(name + ' – Notizen');
+      }
+      doc.text(noteLines[li], margin+4, y+1);
+      y += 4.5;
+    }
+  }
+
+  // Fußzeile
+  addFooter();
+
+  const safeName = name.replace(/[^a-zA-Z0-9äöüÄÖÜß_\- ]/g,'_');
+  doc.save(currentSubjectKey.toUpperCase()+'_'+safeName+'_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+function exportPDF(){
+  if(!currentSubjectKey || !SUBJECTS[currentSubjectKey]){
+    alert('Kein Fach ausgewählt – bitte erst ein Fach erstellen.');
+    return;
+  }
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pageW = doc.internal.pageSize.getWidth();
+  const pageH = doc.internal.pageSize.getHeight();
+  const margin = 10;
+  const maxW = pageW - margin*2;
+  const bottomLimit = pageH - 15;
+  const subj = SUBJECTS[currentSubjectKey];
+  const numComps = COMPETENCES.length;
+  let y;
+
+  // === HELPER: EasyEval Header auf jeder Seite ===
+  function drawPageHeader(title){
+    doc.setFillColor(74,74,74);
+    doc.rect(0,0,pageW,25,'F');
+    doc.setFillColor(242,194,0);
+    doc.rect(0,25,pageW,2,'F');
+    // EasyEval rechts
+    doc.setFontSize(13);
+    doc.setFont(undefined, 'bold');
+    doc.setTextColor(242,194,0);
+    doc.text('EasyEval', pageW-margin, 11, {align:'right'});
+    doc.setFont(undefined, 'normal');
+    doc.setTextColor(180,180,180);
+    doc.setFontSize(6.5);
+    doc.text('created by Andy Schouller', pageW-margin, 16, {align:'right'});
+    // Titel links
+    doc.setTextColor(255,255,255);
+    doc.setFontSize(13);
+    doc.text(title, margin, 16);
+    doc.setTextColor(51,51,51);
+    return 35;
+  }
+
+  // === HELPER: Seitenumbruch prüfen ===
+  function checkPage(needed, headerTitle){
+    if(y + needed > bottomLimit){
+      doc.addPage();
+      y = drawPageHeader(headerTitle || subj.title);
+    }
+  }
+
+  // =====================
+  // SEITE 1: ÜBERSICHT
+  // =====================
+  y = drawPageHeader(subj.title);
+
+  doc.setFontSize(10);
+  doc.setTextColor(100,100,100);
+  doc.text(subj.subtitle, margin, y);
+  y += 5;
+  doc.text('Datum: ' + new Date().toLocaleDateString('de-DE') + '   |   ' + data.students.length + ' Schüler', margin, y);
+  y += 10;
+
+  doc.setFontSize(11);
+  doc.setTextColor(74,74,74);
+  doc.setFont(undefined,'bold');
+  doc.text('Gesamtübersicht', margin, y);
+  doc.setFont(undefined,'normal');
+  y += 7;
+
+  // Tabelle: Spaltenbreiten dynamisch berechnen
+  const nameColW = 38;
+  const gesColW = 14;
+  const pctColW = 12;
+  const compColW = (maxW - nameColW - gesColW - pctColW) / numComps;
+
+  // Tabellen-Header
+  doc.setFillColor(74,74,74);
+  doc.rect(margin, y-1, maxW, 8, 'F');
+  doc.setTextColor(255,255,255);
+  doc.setFontSize(7);
+  doc.setFont(undefined,'bold');
+  doc.text('Name', margin+2, y+5);
+  COMPETENCES.forEach((c,i)=>{
+    doc.text('K'+(i+1)+'('+c.max+')', margin + nameColW + i*compColW + 1, y+5);
+  });
+  doc.text('Ges.', margin + nameColW + numComps*compColW + 1, y+5);
+  doc.text('%', margin + nameColW + numComps*compColW + gesColW + 1, y+5);
+  doc.setFont(undefined,'normal');
+  y += 10;
+
+  // Tabellen-Zeilen
+  doc.setFontSize(7);
+  doc.setTextColor(51,51,51);
+  for(let i=0;i<data.students.length;i++){
+    // Seitenumbruch prüfen
+    if(y + 6 > bottomLimit){
+      doc.addPage();
+      y = drawPageHeader(subj.title + ' – Übersicht (Forts.)');
+    }
+
+    const s = data.students[i];
+    const name = s.name || 'Schüler '+(i+1);
+    const total = studentTotal(i);
+    const pct = studentPercent(i);
+
+    // Zebrastreifen
+    if(i%2===0){
+      doc.setFillColor(245,245,240);
+      doc.rect(margin, y-4, maxW, 6.5, 'F');
+    }
+
+    doc.setTextColor(51,51,51);
+    doc.setFont(undefined,'normal');
+    doc.text(name.substring(0,22), margin+2, y);
+
+    COMPETENCES.forEach((c,ci)=>{
+      const v = s.scores[c.id];
+      const txt = v===undefined ? '-' : String(v);
+      doc.text(txt, margin + nameColW + ci*compColW + 1, y);
+    });
+
+    doc.setFont(undefined,'bold');
+    doc.text(total+'/'+TOTAL_MAX, margin + nameColW + numComps*compColW + 1, y);
+
+    // Prozent farbig
+    if(pct>=80) doc.setTextColor(39,174,96);
+    else if(pct>=60) doc.setTextColor(242,194,0);
+    else if(pct>=40) doc.setTextColor(230,126,34);
+    else doc.setTextColor(231,76,60);
+    doc.text(pct+'%', margin + nameColW + numComps*compColW + gesColW + 1, y);
+    doc.setFont(undefined,'normal');
+
+    y += 6.5;
+  }
+
+  // =====================
+  // DETAIL-SEITEN
+  // =====================
+  for(let i=0;i<data.students.length;i++){
+    const s = data.students[i];
+    if(!s.name && Object.keys(s.scores).length===0 && !s.notes) continue;
+
+    const name = s.name || 'Schüler '+(i+1);
+    doc.addPage();
+    y = drawPageHeader(name);
+
+    // Fach + Datum
+    doc.setFontSize(10);
+    doc.setTextColor(100,100,100);
+    doc.text(subj.title + '  |  ' + new Date().toLocaleDateString('de-DE'), margin, y);
+    y += 8;
+
+    // Kompetenzen
+    doc.setFontSize(11);
+    doc.setTextColor(74,74,74);
+    doc.setFont(undefined,'bold');
+    doc.text('Kompetenzen', margin, y);
+    doc.setFont(undefined,'normal');
+    y += 7;
+
+    COMPETENCES.forEach((c,idx)=>{
+      const v = s.scores[c.id];
+      const scoreText = v===undefined ? '-' : v;
+      const lines = doc.splitTextToSize(c.text, maxW - 5);
+      const blockH = 7 + lines.length * 4.2 + 5;
+
+      checkPage(blockH, name + ' (Forts.)');
+
+      // Kompetenz-Box Hintergrund
+      doc.setFillColor(245,245,240);
+      doc.rect(margin, y-3, maxW, blockH - 2, 'F');
+      // Goldene Seitenleiste
+      doc.setFillColor(242,194,0);
+      doc.rect(margin, y-3, 2, blockH - 2, 'F');
+
+      // K-Nummer + Punkte
+      doc.setFontSize(9);
+      doc.setFont(undefined,'bold');
+      doc.setTextColor(242,194,0);
+      doc.text('K'+(idx+1)+' — '+scoreText+'/'+c.max+' P', margin+5, y+1);
+
+      // Beschreibung
+      doc.setFont(undefined,'normal');
+      doc.setTextColor(51,51,51);
+      doc.setFontSize(8);
+      doc.text(lines, margin+5, y+6);
+
+      y += blockH;
+    });
+
+    // Gesamt-Box
+    checkPage(16, name + ' (Forts.)');
+    y += 3;
+    doc.setFillColor(255,248,214);
+    doc.rect(margin, y-4, maxW, 12, 'F');
+    doc.setDrawColor(242,194,0);
+    doc.setLineWidth(0.5);
+    doc.rect(margin, y-4, maxW, 12);
+    doc.setFont(undefined,'bold');
+    doc.setTextColor(74,74,74);
+    doc.setFontSize(12);
+    doc.text('Gesamt: '+studentTotal(i)+' / '+TOTAL_MAX+' P   —   '+studentPercent(i)+' %', margin+4, y+3);
+    y += 16;
+
+    // Notizen
+    if(s.notes && s.notes.trim()){
+      checkPage(14, name + ' (Forts.)');
+
+      doc.setFont(undefined,'bold');
+      doc.setTextColor(242,194,0);
+      doc.setFontSize(10);
+      doc.text('Notizen:', margin, y);
+      y += 5;
+      doc.setFont(undefined,'normal');
+      doc.setTextColor(51,51,51);
+      doc.setFontSize(9);
+
+      const noteLines = doc.splitTextToSize(s.notes, maxW);
+      // Zeile für Zeile mit Seitenumbruch
+      for(let li=0; li<noteLines.length; li++){
+        if(y > bottomLimit){
+          doc.addPage();
+          y = drawPageHeader(name + ' – Notizen (Forts.)');
+        }
+        doc.text(noteLines[li], margin, y);
+        y += 4.2;
+      }
+    }
+
+    // Fußzeile
+    doc.setFontSize(7);
+    doc.setTextColor(180,180,180);
+    const classInfo2 = currentClassId && getClassById(currentClassId) ? getClassById(currentClassId).name + ' · ' : '';
+    doc.text('EasyEval · created by Andy Schouller · '+classInfo2+subj.title+' · '+new Date().toLocaleDateString('de-DE'), margin, pageH-8);
+  }
+
+  doc.save(currentSubjectKey.toUpperCase()+'_Bewertung_'+new Date().toISOString().slice(0,10)+'.pdf');
+}
+
+// =============================================================
+// UPLOAD & CUSTOM SUBJECTS
+// =============================================================
+
+// Zwischenspeicher für den Editor
+let editorState = {
+  title: '',
+  subtitle: '',
+  emoji: '📘',
+  numStudents: 11,
+  competences: [],
+  mode: 'upload' // 'upload' | 'editor'
+};
+
+function openUploadModal(){
+  editorState = {
+    title: '',
+    subtitle: '',
+    emoji: '📘',
+    numStudents: 11,
+    competences: [],
+    mode: 'upload'
+  };
+  renderModal();
+  document.getElementById('uploadModal').classList.add('show');
+}
+
+function closeUploadModal(){
+  document.getElementById('uploadModal').classList.remove('show');
+}
+
+function renderModal(){
+  if(editorState.mode === 'upload'){
+    renderUploadStep();
+  } else {
+    renderEditorStep();
+  }
+}
+
+function renderUploadStep(){
+  const body = document.getElementById('modalBody');
+  const footer = document.getElementById('modalFooter');
+  document.getElementById('modalTitle').innerHTML = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> Neues Fach – Schritt 1: Inhalt laden';
+
+  body.innerHTML = `
+    <div class="step">
+      <div class="step-title">Option A: Dokument hochladen (PDF oder Word)</div>
+      <div class="upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon"><svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg></div>
+        <div><b>Datei hierher ziehen oder klicken zum Auswählen</b></div>
+        <div class="hint">Unterstützt: PDF (.pdf) und Word (.docx)</div>
+        <input type="file" id="fileInput" accept=".pdf,.docx" onchange="handleFileUpload(event)">
+      </div>
+      <div id="uploadStatus"></div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">Option B: Text direkt einfügen</div>
+      <textarea id="pasteArea" style="width:100%;min-height:140px;padding:10px;border:2px solid var(--blue-light);border-radius:8px;font-family:inherit;font-size:13px;outline:none"
+        placeholder="Kopiere den Text aus deinem Référentiel hier rein. Die App versucht, Kompetenzen automatisch zu erkennen.
+
+Beispiel:
+K1 (12 Punkte): Der Schüler ist in der Lage...
+K2 (6 Punkte): Der Schüler kann..."></textarea>
+      <button class="btn btn-secondary" style="margin-top:10px" onclick="parseFromPaste()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg> Text analysieren</button>
+    </div>
+
+    <div class="step">
+      <div class="step-title">Option C: Leeres Fach erstellen</div>
+      <button class="btn btn-secondary" onclick="startEmpty()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M14 3v4a1 1 0 0 0 1 1h4"/><path d="M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2z"/><path d="M9 9h1M9 13h6M9 17h6"/></svg> Von Grund auf erstellen</button>
+    </div>
+
+    ${getDeletedBuiltins().length > 0 ? `
+    <div class="step" style="border-left-color:#27ae60">
+      <div class="step-title">Option D: Standard-Fächer wiederherstellen</div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:8px">
+        Du hast ${getDeletedBuiltins().length} Standard-Fach/Fächer gelöscht: ${getDeletedBuiltins().map(k=>BUILTIN_DEFAULTS[k].title).join(', ')}
+      </p>
+      <button class="btn" style="background:var(--success);color:white" onclick="restoreBuiltinSubjects()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></svg> Zurückholen</button>
+    </div>
+    ` : ''}
+  `;
+
+  footer.innerHTML = `
+    <button class="btn btn-secondary" onclick="closeUploadModal()">Abbrechen</button>
+  `;
+
+  // Drag & Drop
+  const zone = document.getElementById('uploadZone');
+  ['dragenter','dragover'].forEach(ev=>{
+    zone.addEventListener(ev, e=>{e.preventDefault();zone.classList.add('drag-over')});
+  });
+  ['dragleave','drop'].forEach(ev=>{
+    zone.addEventListener(ev, e=>{e.preventDefault();zone.classList.remove('drag-over')});
+  });
+  zone.addEventListener('drop', e=>{
+    if(e.dataTransfer.files.length){
+      handleFileUpload({target:{files:e.dataTransfer.files}});
+    }
+  });
+}
+
+function setStatus(msg, type){
+  type = type || 'info';
+  document.getElementById('uploadStatus').innerHTML =
+    `<div class="info-box ${type==='error'?'error':type==='success'?'success':''}" style="margin-top:12px">${escapeHtml(msg)}</div>`;
+}
+
+async function handleFileUpload(event){
+  const file = event.target.files[0];
+  if(!file) return;
+  setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg> Datei wird gelesen: ' + file.name, 'info');
+
+  try{
+    let text = '';
+    if(file.name.toLowerCase().endsWith('.pdf')){
+      text = await extractPdfText(file);
+    } else if(file.name.toLowerCase().endsWith('.docx')){
+      text = await extractDocxText(file);
+    } else {
+      setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg> Nicht unterstütztes Format. Bitte PDF oder DOCX.', 'error');
+      return;
+    }
+
+    if(!text || text.trim().length < 20){
+      setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg> Kein Text im Dokument gefunden. Ist es ein gescanntes PDF? Dann bitte Option B benutzen.', 'error');
+      return;
+    }
+
+    const comps = parseCompetences(text);
+    if(comps.length === 0){
+      setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg> Keine Kompetenzen automatisch erkannt. Du kannst den Text manuell in Option B einfügen oder leer starten.', 'error');
+      // Text in Paste-Area packen als Hilfe
+      document.getElementById('pasteArea').value = text;
+      return;
+    }
+
+    setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg> ' + comps.length + ' Kompetenz(en) erkannt! Wechsle zum Editor...', 'success');
+    editorState.competences = comps;
+    editorState.title = file.name.replace(/\.(pdf|docx)$/i, '');
+    editorState.mode = 'editor';
+    setTimeout(renderModal, 600);
+  }catch(e){
+    console.error(e);
+    setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/></svg> Fehler beim Lesen: ' + e.message, 'error');
+  }
+}
+
+async function extractPdfText(file){
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data: buf}).promise;
+  let full = '';
+  for(let i=1; i<=pdf.numPages; i++){
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    // Y-Koordinaten berücksichtigen für bessere Zeilenerkennung
+    let lastY = null;
+    let line = '';
+    const lines = [];
+    content.items.forEach(it=>{
+      const y = it.transform[5];
+      if(lastY !== null && Math.abs(y - lastY) > 2){
+        lines.push(line);
+        line = '';
+      }
+      line += it.str + ' ';
+      lastY = y;
+    });
+    if(line) lines.push(line);
+    full += lines.join('\n') + '\n';
+  }
+  return full;
+}
+
+async function extractDocxText(file){
+  const buf = await file.arrayBuffer();
+  const result = await mammoth.extractRawText({arrayBuffer: buf});
+  return result.value;
+}
+
+function parseFromPaste(){
+  const text = document.getElementById('pasteArea').value;
+  if(!text || text.trim().length < 10){
+    setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg> Bitte zuerst Text einfügen.', 'error');
+    return;
+  }
+  const comps = parseCompetences(text);
+  if(comps.length === 0){
+    // Gar nix erkannt → leere Liste, User kann manuell editieren
+    editorState.competences = [{text: text.substring(0, 300).trim(), max: 12}];
+    setStatus('<svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg> Keine Struktur erkannt – ich gebe dir einen leeren Editor, den du selbst befüllen kannst.', 'info');
+  } else {
+    editorState.competences = comps;
+  }
+  editorState.mode = 'editor';
+  setTimeout(renderModal, 400);
+}
+
+function startEmpty(){
+  editorState.competences = [
+    {text:'Erste Kompetenz – hier Beschreibung eingeben', max:12},
+    {text:'Zweite Kompetenz – hier Beschreibung eingeben', max:12}
+  ];
+  editorState.mode = 'editor';
+  renderModal();
+}
+
+// =============================================================
+// KOMPETENZ-PARSING
+// =============================================================
+// Erkennt Kompetenzen anhand typischer Muster aus MENJE-Referentialen:
+// - "K1", "K.1", "K1:", "C1", "Kompetenz 1"
+// - Klammerangaben wie "(12 Punkte)", "(12 P)", "/ 12", "max. 12"
+// - Nummerierte Listen "1.", "1)", "a)"
+function parseCompetences(text){
+  const results = [];
+  // Normalisieren
+  text = text.replace(/\r\n/g, '\n').replace(/\t/g, ' ');
+  // Mehrere Leerzeilen reduzieren
+  const lines = text.split('\n').map(l=>l.trim()).filter(l=>l.length > 0);
+
+  // Muster für Kompetenz-Anfänge
+  const startPatterns = [
+    /^(?:K|C)\s*\.?\s*(\d+)\s*[:\.\)\-–]?\s*(.*)$/i,             // K1: ..., C.1 - ...
+    /^Kompetenz\s*(\d+)\s*[:\.\)\-–]?\s*(.*)$/i,                  // Kompetenz 1: ...
+    /^Compétence\s*(\d+)\s*[:\.\)\-–]?\s*(.*)$/i,                 // Compétence 1: ...
+    /^(\d+)\s*[\.\)]\s+(.{20,})$/                                  // 1. ... (mind. 20 Zeichen Inhalt)
+  ];
+
+  // Muster für Punkteangaben
+  const pointPatterns = [
+    /\((\d+)\s*(?:Punkte?|P|pts?|points?)\s*\)/i,
+    /\/\s*(\d+)\s*(?:Punkte?|P|pts?)/i,
+    /max\.?\s*(\d+)\s*(?:Punkte?|P|pts?)/i,
+    /(\d+)\s*(?:Punkte?|P|points?)\b/i
+  ];
+
+  let current = null;
+
+  function finalizeCurrent(){
+    if(current && current.text.trim().length >= 10){
+      // Punkte aus Text extrahieren
+      let pts = 12; // Default
+      for(const pp of pointPatterns){
+        const m = current.text.match(pp);
+        if(m){
+          pts = parseInt(m[1],10);
+          // Punktangabe aus Text entfernen
+          current.text = current.text.replace(m[0], '').trim();
+          break;
+        }
+      }
+      // Plausibilitätscheck
+      if(pts < 1 || pts > 100) pts = 12;
+      // Text säubern
+      current.text = current.text
+        .replace(/\s+/g,' ')
+        .replace(/^[\-–:\.\)]\s*/, '')
+        .trim();
+      if(current.text.length > 0){
+        results.push({text: current.text, max: pts});
+      }
+    }
+  }
+
+  for(const line of lines){
+    let matched = false;
+    for(const pat of startPatterns){
+      const m = line.match(pat);
+      if(m){
+        finalizeCurrent();
+        current = {text: (m[2] || '').trim()};
+        matched = true;
+        break;
+      }
+    }
+    if(!matched && current){
+      // Fortsetzungszeile → an bestehende Kompetenz anhängen
+      // Aber nur wenn sie nicht wie eine Überschrift aussieht
+      if(line.length > 3 && !/^(Modul|Module|Unité|Chapter|Kapitel|Seite|Page)\b/i.test(line)){
+        current.text += ' ' + line;
+      }
+    }
+  }
+  finalizeCurrent();
+
+  // Wenn nichts gefunden: versuche einfachere Zerlegung anhand von Absätzen
+  if(results.length === 0){
+    const paragraphs = text.split(/\n\s*\n/).map(p=>p.replace(/\s+/g,' ').trim()).filter(p=>p.length > 30 && p.length < 500);
+    paragraphs.slice(0, 10).forEach(p=>{
+      results.push({text: p, max: 12});
+    });
+  }
+
+  return results;
+}
+
+// =============================================================
+// EDITOR-SCHRITT
+// =============================================================
+function renderEditorStep(){
+  const body = document.getElementById('modalBody');
+  const footer = document.getElementById('modalFooter');
+  document.getElementById('modalTitle').innerHTML = '<svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg> Neues Fach – Schritt 2: Bearbeiten & Speichern';
+
+  const totalPts = editorState.competences.reduce((sum,c)=>sum+(parseInt(c.max)||0),0);
+
+  body.innerHTML = `
+    <div class="info-box">
+      <svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M9 18h6M10 22h4M15.09 14A5 5 0 1 0 9 14c0 1.5 1 2 1 3h4c0-1 1-1.5 1.09-3z"/></svg> Prüfe die erkannten Kompetenzen. Du kannst Text ändern, Punkte anpassen, Einträge löschen oder neue hinzufügen.
+    </div>
+
+    <div class="form-row">
+      <div class="form-field" style="flex:0 0 80px">
+        <label>Emoji</label>
+        <input type="text" id="ed_emoji" value="${escapeHtml(editorState.emoji)}" maxlength="4">
+      </div>
+      <div class="form-field">
+        <label>Fach-Titel *</label>
+        <input type="text" id="ed_title" value="${escapeHtml(editorState.title)}" placeholder="z.B. NATEC3 – Schülerbewertung">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-field">
+        <label>Untertitel / Modulbeschreibung</label>
+        <input type="text" id="ed_subtitle" value="${escapeHtml(editorState.subtitle)}" placeholder="z.B. Modul 5.2 · DC3IN · Schwimmtechnik">
+      </div>
+      <div class="form-field" style="flex:0 0 130px">
+        <label>Anzahl Schüler</label>
+        <input type="number" id="ed_numStudents" value="${editorState.numStudents}" min="1" max="40">
+      </div>
+    </div>
+
+    <h3 style="color:var(--blue-dark);margin:18px 0 8px">Kompetenzen</h3>
+    <div id="compList">
+      ${editorState.competences.map((c,i)=>renderCompEditor(c,i)).join('')}
+    </div>
+
+    <button class="btn btn-secondary" onclick="addCompetence()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> Kompetenz hinzufügen</button>
+
+    <div class="total-pts" id="totalPtsBox">
+      Gesamt-Punktzahl: ${totalPts} P
+    </div>
+  `;
+
+  footer.innerHTML = `
+    <button class="btn btn-secondary" onclick="backToUpload()">← Zurück</button>
+    <button class="btn btn-secondary" onclick="closeUploadModal()">Abbrechen</button>
+    <button class="btn" onclick="saveCustomSubject()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg> Fach speichern</button>
+  `;
+}
+
+function renderCompEditor(c, i){
+  return `
+    <div class="comp-editor">
+      <div class="num">${i+1}</div>
+      <textarea placeholder="Kompetenz-Beschreibung" oninput="updateCompText(${i}, this.value)">${escapeHtml(c.text)}</textarea>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:center">
+        <input type="number" min="1" max="100" value="${c.max}" onchange="updateCompMax(${i}, this.value)" title="Max. Punkte">
+        <small style="color:var(--muted);font-size:10px">Punkte</small>
+      </div>
+      <button class="remove-btn" onclick="removeCompetence(${i})" title="Löschen"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-1px"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+    </div>
+  `;
+}
+
+function updateCompText(i, val){
+  editorState.competences[i].text = val;
+}
+
+function updateCompMax(i, val){
+  editorState.competences[i].max = parseInt(val,10) || 1;
+  recalcTotal();
+}
+
+function recalcTotal(){
+  const totalPts = editorState.competences.reduce((sum,c)=>sum+(parseInt(c.max)||0),0);
+  const box = document.getElementById('totalPtsBox');
+  if(box) box.textContent = 'Gesamt-Punktzahl: ' + totalPts + ' P';
+}
+
+function removeCompetence(i){
+  editorState.competences.splice(i, 1);
+  // State aus UI einsammeln vor Re-Render
+  syncEditorFromUI();
+  renderEditorStep();
+}
+
+function addCompetence(){
+  syncEditorFromUI();
+  editorState.competences.push({text:'', max:6});
+  renderEditorStep();
+}
+
+function syncEditorFromUI(){
+  const t = document.getElementById('ed_title');
+  const s = document.getElementById('ed_subtitle');
+  const e = document.getElementById('ed_emoji');
+  const n = document.getElementById('ed_numStudents');
+  if(t) editorState.title = t.value;
+  if(s) editorState.subtitle = s.value;
+  if(e) editorState.emoji = e.value || '📘';
+  if(n) editorState.numStudents = Math.max(1, Math.min(40, parseInt(n.value,10)||11));
+}
+
+function backToUpload(){
+  syncEditorFromUI();
+  editorState.mode = 'upload';
+  renderModal();
+}
+
+function saveCustomSubject(){
+  syncEditorFromUI();
+
+  // Validierung
+  if(!editorState.title || editorState.title.trim().length < 2){
+    alert('Bitte einen Fach-Titel eingeben.');
+    return;
+  }
+  const validComps = editorState.competences.filter(c=>c.text && c.text.trim().length >= 3 && c.max >= 1);
+  if(validComps.length === 0){
+    alert('Bitte mindestens eine Kompetenz mit Text und Punktzahl angeben.');
+    return;
+  }
+
+  const totalMax = validComps.reduce((sum,c)=>sum+c.max, 0);
+
+  // Eindeutigen Key erzeugen
+  let baseKey = 'custom_' + editorState.title
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '_')
+    .replace(/^_+|_+$/g, '')
+    .substring(0, 30);
+  if(!baseKey || baseKey === 'custom_') baseKey = 'custom_fach';
+  let key = baseKey;
+  let counter = 1;
+  while(SUBJECTS[key]){
+    key = baseKey + '_' + counter;
+    counter++;
+  }
+
+  // Kompetenzen mit IDs versehen
+  const compsWithIds = validComps.map((c,i)=>({
+    id: 'k' + (i+1),
+    max: c.max,
+    text: c.text.trim()
+  }));
+
+  SUBJECTS[key] = {
+    title: editorState.title.trim(),
+    subtitle: editorState.subtitle.trim() || 'Eigenes Fach',
+    emoji: editorState.emoji || '📘',
+    numStudents: editorState.numStudents,
+    totalMax: totalMax,
+    competences: compsWithIds,
+    _custom: true
+  };
+
+  saveCustomSubjects();
+
+  // Zum neuen Fach wechseln
+  currentSubjectKey = key;
+  localStorage.setItem(CURRENT_SUBJECT_KEY, key);
+
+  closeUploadModal();
+  populateSubjectDropdown();
+  applySubject();
+  renderTabs();
+  render();
+
+  setTimeout(()=>{
+    alert('Fach "' + SUBJECTS[key].title + '" wurde erfolgreich erstellt!\n\n' +
+          compsWithIds.length + ' Kompetenzen · ' + totalMax + ' Punkte gesamt');
+  }, 100);
+}
+
+function deleteCustomSubject(){
+  const subj = SUBJECTS[currentSubjectKey];
+  if(!subj) return;
+
+  const isBuiltin = BUILTIN_KEYS.includes(currentSubjectKey);
+  const extra = isBuiltin
+    ? '\n\nHinweis: Dies ist ein Standard-Fach. Du kannst es später über den Button "Neues Fach" wiederherstellen.'
+    : '\n\nDas kann nicht rückgängig gemacht werden.';
+
+  if(!confirm('Fach "' + subj.title + '" wirklich komplett löschen?\n\nAlle Schülerdaten für dieses Fach gehen verloren!' + extra)) return;
+
+  // Schülerdaten NUR für dieses Fach in der AKTUELLEN Klasse löschen
+  const studentKey = 'bewertung_' + (currentClassId || 'default') + '_' + currentSubjectKey + '_v1';
+  localStorage.removeItem(studentKey);
+  // Fach aus SUBJECTS entfernen (nur in-Memory-Kopie für diese Klasse)
+  delete SUBJECTS[currentSubjectKey];
+
+  // Persistenz: Builtin → für diese Klasse als gelöscht markieren, Custom → diese Klasse neu speichern
+  if(isBuiltin){
+    markBuiltinAsDeleted(currentSubjectKey);
+  } else {
+    saveCustomSubjects();
+  }
+
+  // Auf erstes verfügbares Fach wechseln oder Willkommen-Zustand
+  const remaining = Object.keys(SUBJECTS);
+  if(remaining.length === 0){
+    currentSubjectKey = null;
+    localStorage.removeItem(CURRENT_SUBJECT_KEY);
+    populateSubjectDropdown();
+    renderEmptyState();
+    return;
+  }
+  currentSubjectKey = remaining[0];
+  localStorage.setItem(CURRENT_SUBJECT_KEY, currentSubjectKey);
+  populateSubjectDropdown();
+  applySubject();
+  renderTabs();
+  render();
+}
+
+function restoreBuiltinSubjects(){
+  const deleted = getDeletedBuiltins();
+  if(deleted.length === 0){
+    alert('Alle Standard-Fächer sind bereits vorhanden.');
+    return;
+  }
+  const list = deleted.map(k=>'• ' + BUILTIN_DEFAULTS[k].emoji + ' ' + BUILTIN_DEFAULTS[k].title).join('\n');
+  if(!confirm('Folgende Standard-Fächer wiederherstellen?\n\n' + list + '\n\nVorhandene Schülerdaten werden NICHT überschrieben.')) return;
+
+  deleted.forEach(key=>{
+    if(BUILTIN_DEFAULTS[key]){
+      SUBJECTS[key] = JSON.parse(JSON.stringify(BUILTIN_DEFAULTS[key]));
+    }
+  });
+  localStorage.removeItem(DELETED_BUILTINS_KEY);
+
+  if(!currentSubjectKey || !SUBJECTS[currentSubjectKey]){
+    currentSubjectKey = deleted[0];
+    localStorage.setItem(CURRENT_SUBJECT_KEY, currentSubjectKey);
+  }
+  closeUploadModal();
+  populateSubjectDropdown();
+  applySubject();
+  renderTabs();
+  render();
+  setTimeout(()=>alert(deleted.length + ' Standard-Fach/Fächer wiederhergestellt.'), 100);
+}
+
+function renderEmptyState(){
+  document.getElementById('tabs').innerHTML = '';
+  document.getElementById('subjectInfo').textContent = '';
+  const delBtn = document.getElementById('deleteSubjectBtn');
+  if(delBtn) delBtn.style.display = 'none';
+  const cls = currentClassId ? getClassById(currentClassId) : null;
+  const inClassMode = currentView_app === 'class' && cls;
+  document.getElementById('appTitle').textContent = inClassMode ? cls.name : 'Schülerbewertung';
+  document.getElementById('appSubtitle').textContent = inClassMode
+    ? 'Diese Klasse hat noch keine Fächer – lege jetzt dein erstes Fach an'
+    : 'Keine Fächer vorhanden – erstelle dein erstes Fach';
+  document.title = 'Schülerbewertung';
+
+  // Breadcrumb bei Class-Mode einblenden
+  if(inClassMode){
+    let bc = document.getElementById('breadcrumb');
+    if(!bc){
+      bc = document.createElement('div');
+      bc.id = 'breadcrumb';
+      const c = document.getElementById('content');
+      c.parentNode.insertBefore(bc, c);
+    }
+    bc.innerHTML = `
+      <div class="breadcrumb">
+        <button class="breadcrumb-btn" onclick="goToDashboard()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Dashboard
+        </button>
+        <span class="breadcrumb-sep">/</span>
+        <span class="breadcrumb-class" style="border-left:3px solid ${cls.color}">${escapeHtml(cls.name)}</span>
+      </div>`;
+  }
+
+  document.getElementById('content').innerHTML = `
+    <div class="card" style="text-align:center;padding:60px 30px">
+      <div style="color:var(--blue-dark);margin-bottom:20px;display:flex;justify-content:center"><svg width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div>
+      <h2 style="color:var(--blue-dark);margin-bottom:12px">${inClassMode ? 'Noch keine Fächer in dieser Klasse' : 'Willkommen!'}</h2>
+      <p style="color:var(--muted);font-size:15px;margin-bottom:28px;max-width:500px;margin:0 auto 28px">
+        ${inClassMode ? 'Erstelle ein Fach für <b>'+escapeHtml(cls.name)+'</b> oder hole die Standard-Fächer zurück.' : 'Du hast noch keine Fächer eingerichtet. Erstelle ein neues Fach oder stelle die Standard-Fächer wieder her.'}
+      </p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+        <button class="btn" onclick="openUploadModal()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M12 5v14M5 12h14"/></svg> Neues Fach erstellen</button>
+        ${getDeletedBuiltins().length > 0 ? '<button class="btn btn-secondary" onclick="restoreBuiltinSubjects()"><svg class="icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8M21 3v5h-5M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16M8 16H3v5"/></svg> Standard-Fächer wiederherstellen</button>' : ''}
+      </div>
+    </div>
+  `;
+}
+
+// ESC schließt Modal
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){
+    const m = document.getElementById('uploadModal');
+    if(m && m.classList.contains('show')) closeUploadModal();
+  }
+});
+
+// Init
+populateSubjectDropdown();
+// Start im Dashboard (oder Klasse falls vorher ausgewählt)
+if(currentView_app === 'class' && currentClassId && getClassById(currentClassId) && currentSubjectKey && SUBJECTS[currentSubjectKey]){
+  applySubject();
+  renderTabs();
+  renderClassView();
+} else {
+  currentView_app = 'dashboard';
+  localStorage.setItem(APP_VIEW_KEY, 'dashboard');
+  renderDashboard();
+}
+// Splash-Animation beim Öffnen der App
+showSplash();
+</script>
+</body>
+</html>
